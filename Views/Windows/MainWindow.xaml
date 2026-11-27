@@ -45,6 +45,7 @@
             <MenuItem Header="{local:Loc PinApplication}" Icon="{StaticResource IconPin}" Click="PinApplication_Click" />
             <MenuItem Header="{local:Loc AddStack}" Icon="{StaticResource IconFolderPlus}" Click="AddStack_Click" />
             <MenuItem Header="{local:Loc NewGroup}" Icon="{StaticResource IconLayers}" Tag="NewGroup" Click="NewGroup_Click" />
+            <MenuItem Header="{local:Loc AddFlexSpacer}" Icon="{StaticResource IconChevronsRight}" Tag="AddFlexSpacerMenu" Click="AddFlexSpacer_Click" />
             <MenuItem Header="{local:Loc Profiles}" Icon="{StaticResource IconLayers}" Tag="ProfilesMenu">
                 <MenuItem Header="…" />
             </MenuItem>
@@ -72,6 +73,8 @@
             <MenuItem Header="{local:Loc Settings}" Icon="{StaticResource IconSettings}" Click="OpenSettings_Click" />
             <Separator />
             <MenuItem Header="{local:Loc RemoveWidget}" Icon="{StaticResource IconTrash}" Tag="RemoveWidgetMenu" Visibility="Collapsed" Click="RemoveWidgetMenu_Click" />
+            <MenuItem Header="{local:Loc RemoveFlexSpacer}" Icon="{StaticResource IconTrash}" Tag="RemoveFlexSpacerMenu" Visibility="Collapsed" Click="RemoveFlexSpacer_Click" />
+            <MenuItem Header="{local:Loc RemoveAllFlexSpacers}" Icon="{StaticResource IconTrash}" Tag="RemoveAllFlexSpacersMenu" Visibility="Collapsed" Click="RemoveAllFlexSpacers_Click" />
             <MenuItem Header="{local:Loc Exit}" Icon="{StaticResource IconExit}" Click="ExitOpenTaskbar_Click" />
         </ContextMenu>
         <ContextMenu x:Key="GroupContextMenu" Opened="DockContextMenu_Opened" Closed="DockContextMenu_Closed">

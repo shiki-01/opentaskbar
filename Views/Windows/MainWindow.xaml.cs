@@ -1901,6 +1901,7 @@ public partial class MainWindow : Window
                 ? UiText.Format("UpdateDownload", update.Tag)
                 : UiText.Get("CheckForUpdates");
         }
+        UpdateFlexSpacerMenuItems(contextMenu);
 
         if (pinnedApp is null)
         {
@@ -3016,6 +3017,7 @@ public partial class MainWindow : Window
         if (string.Equals(token, "tray", StringComparison.OrdinalIgnoreCase))
             return _preferences.Current.ShowTrayButton ? TrayButton : null;
         if (string.Equals(token, "bin", StringComparison.OrdinalIgnoreCase)) return RecycleBinButton;
+        if (DockFlexSpacerLayout.IsSpacerToken(token)) return GetOrCreateFlexSpacerElement(token);
         if (token.StartsWith("app:", StringComparison.OrdinalIgnoreCase))
         {
             var app = FindDockApp(token[4..]);
@@ -3958,16 +3960,20 @@ public partial class MainWindow : Window
         if (!IsVisible || _dockArea.Width <= 0) return false;
         var totalAvailableWidth = Math.Max(1, _dockArea.Width - DockSurface.Margin.Left - DockSurface.Margin.Right);
         var extraWidth = widget.FullWidthEstimate - widget.ActualWidth;
-        return DockContents.DesiredSize.Width + Math.Max(0, extraWidth) <= totalAvailableWidth - 2;
+        // Flexible spacers only fill free length, so the length they hold is available to the widget.
+        return DockContents.DesiredSize.Width - FlexSpacerCurrentTotal + Math.Max(0, extraWidth) <= totalAvailableWidth - 2;
     }
 
     private void FitDockToContent()
     {
         ClearMagnificationLayoutOverrides();
         _magnificationTargetsDirty = true;
+        // Spacers hold no length outside full-width mode, so content-sized measurements never include them.
+        if (!IsFullWidth) CollapseFlexSpacers();
         if (IsVertical)
         {
             ResizeSideDockToContent();
+            UpdateFlexSpacerExtents();
             return;
         }
 
@@ -4022,6 +4028,7 @@ public partial class MainWindow : Window
             DockLayoutRoot.MinWidth = 0;
             DockSurface.Width = double.NaN;
             if (_dockArea.Width <= 0) Width = Math.Max(16, availableWidth);
+            UpdateFlexSpacerExtents();
             return;
         }
 

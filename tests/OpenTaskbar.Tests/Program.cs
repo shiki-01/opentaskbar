@@ -72,6 +72,7 @@ checks += PinnedTrayChecks.RunHeadless();
 ShellTokenChecks();
 checks += FjordFilesFeatureChecks.RunSettings();
 LiveDragMathChecks();
+checks += FlexSpacerChecks.Run();
 DragDropAndShowDesktopChecks();
 DockGroupsProfilesAndPinsChecks();
 checks += RunningAppChecks.Run();

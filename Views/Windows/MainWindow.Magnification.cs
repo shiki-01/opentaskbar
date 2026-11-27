@@ -317,7 +317,10 @@ public partial class MainWindow
         }
         foreach (var (token, element) in _dockItemElements)
         {
-            if (token.StartsWith("widget:", StringComparison.OrdinalIgnoreCase)) AddNonMagnifiedSpan(element);
+            // A flexible spacer is empty dock: hovering the gap behaves like hovering past the last icon.
+            if (token.StartsWith("widget:", StringComparison.OrdinalIgnoreCase)
+                || DockFlexSpacerLayout.IsSpacerToken(token))
+                AddNonMagnifiedSpan(element);
         }
         AddNonMagnifiedSpan(PinnedTrayStrip);
         AddNonMagnifiedSpan(WidgetIsland);
@@ -414,9 +417,13 @@ public partial class MainWindow
             _restScrollMaxWidth = double.PositiveInfinity;
             var availableHeight = _dockArea.Height > 0 ? _dockArea.Height : GetDockDisplay().Height;
             var maximumSurfaceHeight = Math.Max(1.0, availableHeight - margin.Top - margin.Bottom);
-            _availableExpansion = DockScrollViewer.ScrollableHeight <= 0.5 && DockSurface.ActualHeight > 0
-                ? Math.Max(0.0, maximumSurfaceHeight - DockSurface.ActualHeight)
-                : 0.0;
+            // Flexible spacers hold exactly the free length of the strip; magnified slots take it back from them.
+            var spacerLength = FlexSpacerRestTotal;
+            _availableExpansion = spacerLength > 0
+                ? spacerLength
+                : DockScrollViewer.ScrollableHeight <= 0.5 && DockSurface.ActualHeight > 0
+                    ? Math.Max(0.0, maximumSurfaceHeight - DockSurface.ActualHeight)
+                    : 0.0;
             UpdateEffectiveMaxScale();
             return;
         }
@@ -451,7 +458,11 @@ public partial class MainWindow
             && DockContents.ActualWidth > 0)
         {
             _canExpandSurface = false;
-            _availableExpansion = DockFisheyeLayout.FreeExpansion(_restScrollMaxWidth, DockContents.ActualWidth, overflow);
+            // Flexible spacers hold exactly the free length of the strip; magnified slots take it back from them.
+            var spacerLength = FlexSpacerRestTotal;
+            _availableExpansion = spacerLength > 0
+                ? spacerLength
+                : DockFisheyeLayout.FreeExpansion(_restScrollMaxWidth, DockContents.ActualWidth, overflow);
         }
         else
         {
@@ -949,6 +960,8 @@ public partial class MainWindow
                     _appliedSlotSizes[target.Button] = slotSize;
                 }
 
+                ShrinkFlexSpacersForAppliedSlots();
+
                 if (canExpandHorizontal)
                 {
                     // Reserve the whole arch expansion once per hover instead of tracking the live sum of slot
@@ -999,6 +1012,7 @@ public partial class MainWindow
                 target.Button.ClearValue(WidthProperty);
                 target.Button.ClearValue(HeightProperty);
             }
+            RestoreFlexSpacers();
 
             if (_canExpandSurface && _restSurfaceWidth > 0)
             {
