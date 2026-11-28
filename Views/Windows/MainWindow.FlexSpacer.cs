@@ -36,13 +36,15 @@ public partial class MainWindow
         if (_flexSpacerElements.TryGetValue(token, out var existing))
         {
             existing.FixedLength = fixedWidth;
+            existing.ShowsHoverOutline = !_preferences.Current.LockNonAppItems;
             return existing;
         }
 
         var spacer = new DockFlexSpacer(token)
         {
             ContextMenu = (ContextMenu)FindResource("DockContextMenu"),
-            FixedLength = fixedWidth
+            FixedLength = fixedWidth,
+            ShowsHoverOutline = !_preferences.Current.LockNonAppItems
         };
         spacer.PreviewMouseLeftButtonDown += FlexSpacer_PreviewMouseLeftButtonDown;
         spacer.PreviewMouseLeftButtonUp += FlexSpacer_PreviewMouseLeftButtonUp;
@@ -246,7 +248,12 @@ public partial class MainWindow
     {
         var locked = (sender as MenuItem)?.IsChecked ?? !_preferences.Current.LockNonAppItems;
         var error = _preferences.Save(_preferences.Current with { LockNonAppItems = locked });
-        if (error is not null) ReportError(error);
+        if (error is not null)
+        {
+            ReportError(error);
+            return;
+        }
+        foreach (var spacer in ActiveFlexSpacers) spacer.ShowsHoverOutline = !locked;
     }
 
     private void RemoveFlexSpacer_Click(object sender, RoutedEventArgs e)

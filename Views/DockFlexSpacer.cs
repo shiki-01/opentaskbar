@@ -42,6 +42,22 @@ public sealed class DockFlexSpacer : Border
     /// <summary>Whether this spacer absorbs free length (true) or keeps <see cref="FixedLength"/> (false).</summary>
     public bool IsFlexible => FixedLength is null;
 
+    /// <summary>
+    /// Whether hovering shows the faint outline. Off while dock items are locked, since the outline only exists to
+    /// help find a spacer to drag.
+    /// </summary>
+    public bool ShowsHoverOutline
+    {
+        get => _showsHoverOutline;
+        set
+        {
+            _showsHoverOutline = value;
+            if (!value) ClearHoverOutline();
+        }
+    }
+
+    private bool _showsHoverOutline = true;
+
     /// <summary>Resting length along the dock axis, before magnification takes any of it back.</summary>
     public double RestLength { get; private set; }
 
@@ -83,6 +99,7 @@ public sealed class DockFlexSpacer : Border
     protected override void OnMouseEnter(System.Windows.Input.MouseEventArgs e)
     {
         base.OnMouseEnter(e);
+        if (!ShowsHoverOutline) return;
         // A faint outline shows where the gap is, so it can be found, dragged and removed.
         SetResourceReference(BorderBrushProperty, "TextSecondary");
         Opacity = 0.35;
@@ -91,6 +108,11 @@ public sealed class DockFlexSpacer : Border
     protected override void OnMouseLeave(System.Windows.Input.MouseEventArgs e)
     {
         base.OnMouseLeave(e);
+        ClearHoverOutline();
+    }
+
+    private void ClearHoverOutline()
+    {
         BorderBrush = Brushes.Transparent;
         Opacity = 1.0;
     }
