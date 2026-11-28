@@ -248,6 +248,8 @@
   "OpenRecycleBin": "ごみ箱を開く",
   "EmptyRecycleBin": "ごみ箱を空にする…",
   "AddStack": "フォルダー スタックを追加…",
+  "DockMenuSection": "右クリックメニュー",
+  "DockMenuSettingsDescription": "ドックを右クリックしたときに表示する項目を選びます。ここや「メニューをカスタマイズ」で非表示にした項目は、この一覧からいつでも戻せます。Shift キーを押しながら右クリックすると、その回だけすべての項目を表示します。",
   "AddFixedSpacer": "固定スペーサーを追加",
   "SetSpacerWidth": "スペーサーの幅を指定…",
   "SpacerWidthPrompt": "スペーサーの幅（1〜400 ピクセル）:",

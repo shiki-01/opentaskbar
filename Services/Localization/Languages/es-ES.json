@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Abrir Papelera de reciclaje",
   "EmptyRecycleBin": "Vaciar Papelera de reciclaje",
   "AddStack": "Añadir pila de carpetas",
+  "DockMenuSection": "Menú contextual",
+  "DockMenuSettingsDescription": "Elija lo que aparece al hacer clic derecho en el dock. Los elementos ocultos se pueden volver a activar siempre en esta lista, y al mantener Mayús mientras hace clic derecho se muestran todos una vez.",
   "AddFixedSpacer": "Añadir espaciador fijo",
   "SetSpacerWidth": "Establecer ancho del espaciador…",
   "SpacerWidthPrompt": "Ancho del espaciador en píxeles (1–400):",

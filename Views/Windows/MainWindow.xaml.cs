@@ -1917,6 +1917,7 @@ public partial class MainWindow : Window
         {
             var isWidget = _contextTargetWidget is not null;
             SetMenuItemVisibility(contextMenu, "RemoveWidgetMenu", isWidget);
+            ApplyDockMenuCustomization(contextMenu);
             FocusContextMenu(contextMenu);
             return;
         }

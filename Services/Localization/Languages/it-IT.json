@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Apri Cestino",
   "EmptyRecycleBin": "Svuota Cestino",
   "AddStack": "Aggiungi raccolta",
+  "DockMenuSection": "Menu contestuale",
+  "DockMenuSettingsDescription": "Scegli cosa appare facendo clic destro sul dock. Gli elementi nascosti si possono sempre riattivare da questo elenco; tenendo premuto Maiusc durante il clic destro vengono mostrati tutti una volta.",
   "AddFixedSpacer": "Aggiungi spaziatore fisso",
   "SetSpacerWidth": "Imposta larghezza spaziatore…",
   "SpacerWidthPrompt": "Larghezza dello spaziatore in pixel (1–400):",

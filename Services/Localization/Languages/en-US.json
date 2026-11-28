@@ -333,6 +333,8 @@
   "OpenRecycleBin": "Open Recycle Bin",
   "EmptyRecycleBin": "Empty Recycle Bin…",
   "AddStack": "Add folder stack…",
+  "DockMenuSection": "Context menu",
+  "DockMenuSettingsDescription": "Choose what appears when you right-click the dock. Items you hide here or with Customize menu can always be turned back on in this list, and holding Shift while right-clicking shows every item once.",
   "AddFixedSpacer": "Add fixed spacer",
   "SetSpacerWidth": "Set spacer width…",
   "SpacerWidthPrompt": "Spacer width in pixels (1–400):",

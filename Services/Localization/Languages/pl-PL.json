@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Otwórz Kosz",
   "EmptyRecycleBin": "Opróżnij Kosz",
   "AddStack": "Dodaj folder do doku",
+  "DockMenuSection": "Menu kontekstowe",
+  "DockMenuSettingsDescription": "Wybierz, co pojawia się po kliknięciu doku prawym przyciskiem. Ukryte elementy można zawsze przywrócić na tej liście, a kliknięcie prawym przyciskiem z wciśniętym Shift pokazuje jednorazowo wszystkie.",
   "AddFixedSpacer": "Dodaj stały odstęp",
   "SetSpacerWidth": "Ustaw szerokość odstępu…",
   "SpacerWidthPrompt": "Szerokość odstępu w pikselach (1–400):",

@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Prullenbak openen",
   "EmptyRecycleBin": "Prullenbak leegmaken",
   "AddStack": "Map toevoegen aan dock",
+  "DockMenuSection": "Contextmenu",
+  "DockMenuSettingsDescription": "Kies wat er verschijnt als u met de rechtermuisknop op het dock klikt. Verborgen items kunt u hier altijd weer aanzetten; met Shift ingedrukt toont een rechtsklik eenmalig alle items.",
   "AddFixedSpacer": "Vaste tussenruimte toevoegen",
   "SetSpacerWidth": "Breedte van tussenruimte instellen…",
   "SpacerWidthPrompt": "Breedte van de tussenruimte in pixels (1–400):",
