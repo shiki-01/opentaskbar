@@ -11,8 +11,10 @@
     <RootNamespace>OpenTaskbar</RootNamespace>
     <Version>0.3.4</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <!-- Program.Main is the only entry point. App.xaml is compiled as a Page, but an incremental build can still
-         leave an ApplicationDefinition App.g.cs with a generated Main; pinning the startup object avoids CS0017. -->
+    <!-- Program.Main is the only entry point, so App.xaml must be compiled as a plain Page. Turning the default
+         ApplicationDefinition off is what makes that hold on every SDK: removing the item from the project body
+         is not enough on SDKs that add it after the project is evaluated (CS0017, then BG1002 for App.baml). -->
+    <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <StartupObject>OpenTaskbar.Program</StartupObject>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
@@ -32,8 +34,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ApplicationDefinition Remove="App.xaml" />
-    <Page Include="App.xaml" SubType="Designer" Generator="MSBuild:Compile" />
+    <!-- App.xaml is picked up by the default Page glob. With the default ApplicationDefinition off, the SDK no longer
+         removes XAML files from None, so do it here to keep them out of the project's plain content. -->
+    <None Remove="**/*.xaml" />
   </ItemGroup>
 
   <ItemGroup>
