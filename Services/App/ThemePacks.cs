@@ -411,6 +411,9 @@ public static class ThemePacks
         }
     }
 
+    /// <summary>Loads an image file at the dock's icon size, sharing the theme image cache (used by personal overrides).</summary>
+    public static BitmapSource? LoadIconFile(string file, int targetPixels = 0) => LoadImage(file, targetPixels);
+
     private static BitmapSource? LoadImage(string file, int targetPixels = 0)
     {
         var decodeTarget = targetPixels > 0 ? targetPixels : _preferredIconPixels;

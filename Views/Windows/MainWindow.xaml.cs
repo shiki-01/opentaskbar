@@ -153,6 +153,7 @@ public partial class MainWindow : Window
             ReportError, SaveDynamicIslandSettings, RemoveDockWidget, static _ => []);
         StartupStopwatch.Mark("XAML inflated");
         InitializeLiveDrag();
+        InitializeIconOverrides();
         // LayoutUpdated fires on every Arrange (including fisheye's per-frame slot writes). Rebuilding
         // rest geometry from it created a feedback loop; subscribe to the concrete geometry changes instead.
         DockContents.SizeChanged += (_, _) =>
@@ -1057,7 +1058,9 @@ public partial class MainWindow : Window
             .Select(candidate =>
             {
                 var executablePath = candidate.ExecutablePath;
-                var icon = _runningAppIcons.Get(executablePath, candidate.IconWindow);
+                // A personal override replaces the window's own icon (running app icons are never themed).
+                var icon = LoadOverrideIcon(OverrideKeysFor(executablePath, candidate.AppUserModelId))
+                    ?? _runningAppIcons.Get(executablePath, candidate.IconWindow);
                 if (currentApps.TryGetValue(candidate.Identity, out var existingApp))
                 {
                     // While this app's icon loads in the background, keep showing the current one. Other apps must
@@ -1902,6 +1905,7 @@ public partial class MainWindow : Window
                 : UiText.Get("CheckForUpdates");
         }
         UpdateFlexSpacerMenuItems(contextMenu);
+        UpdateIconOverrideMenuItems(contextMenu);
 
         if (pinnedApp is null)
         {
@@ -2615,7 +2619,9 @@ public partial class MainWindow : Window
             {
                 if (task.IsCompletedSuccessfully && task.Result is { } raw)
                 {
-                    Dispatcher.BeginInvoke(new Action(() => app.Icon = ThemePacks.ApplyIcon(raw, app.ExecutablePath, app.AppUserModelId)));
+                    // A personal override wins over the theme pack, which wins over the original icon.
+                    Dispatcher.BeginInvoke(new Action(() => app.Icon = LoadOverrideIcon(OverrideKeysFor(app))
+                        ?? ThemePacks.ApplyIcon(raw, app.ExecutablePath, app.AppUserModelId)));
                 }
                 else if (task.Exception is { } failure)
                 {
@@ -2628,6 +2634,7 @@ public partial class MainWindow : Window
     {
         RefreshRecycleBinIcon();
         ApplyStartIcon();
+        ApplyShellButtonIcons();
         foreach (var app in _pinnedApps)
         {
             LoadPinnedIconAsync(app);
@@ -2641,7 +2648,8 @@ public partial class MainWindow : Window
     // The theme's @start image replaces the Windows logo; without one the authentic native Windows logo is shown.
     private void ApplyStartIcon()
     {
-        var image = ThemePacks.ApplyIcon(null, null, specialKey: IconPack.StartKey)
+        var image = LoadOverrideIcon(IconOverrides.StartKey)
+                    ?? ThemePacks.ApplyIcon(null, null, specialKey: IconPack.StartKey)
                     ?? ThemePacks.GetNativeWindowsLogo();
         StartImage.Source = image;
         StartImage.Visibility = image is null ? Visibility.Collapsed : Visibility.Visible;

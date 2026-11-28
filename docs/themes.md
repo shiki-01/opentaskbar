@@ -62,13 +62,19 @@ For each app, the first key that matches wins:
 | Full path | `C:\Program Files\App\app.exe` | One install of an app |
 | File name | `firefox.exe` | Any `firefox.exe` |
 | Name | `firefox` | Same, without the extension |
-| Special item | `@start`, `@recyclebin`, `@recyclebin-full` | The Start button, the Recycle Bin empty or full |
+| Special item | `@start`, `@recyclebin`, `@recyclebin-full`, `@search`, `@taskview`, `@fjord-files` | The Start button, the Recycle Bin empty or full, and the Search, Task View and Fjord Files buttons |
 
 Keys are not case-sensitive. Values are paths relative to the `icons` folder; a path that leads outside it is ignored.
 
 An image named after the executable, such as `firefox.png` in the `icons` folder or in `icons\icons\`, is used without a mapping.
 
 Supported image formats: PNG, ICO, JPG and BMP. A square PNG of 128 to 256 pixels works best.
+
+### Personal icon overrides
+
+Right-click an app icon, or the Start, Search, Task View, Fjord Files or Recycle Bin button, and choose **Change icon…** to use an image of your own. The image is copied into `%LOCALAPPDATA%\OpenTaskbar\Icons\`, so moving or deleting the original file does not break it. **Restore original icon** removes the override.
+
+Personal overrides win over the theme pack and stay when you switch themes. On the Recycle Bin, the override is set for its current state (empty or full); a full Recycle Bin without its own override uses the empty one.
 
 ### Fallback plate
 
