@@ -426,8 +426,9 @@ public partial class MainWindow
         }
         if (e.Data.GetData(typeof(string)) is string shellToken)
         {
-            if (ShellDockTokens.Contains(shellToken, StringComparer.OrdinalIgnoreCase)
-                && !DockItemOrdering.IsPinned(shellToken))
+            if ((ShellDockTokens.Contains(shellToken, StringComparer.OrdinalIgnoreCase)
+                    && !DockItemOrdering.IsPinned(shellToken))
+                || DockFlexSpacerLayout.IsSpacerToken(shellToken))
             {
                 token = shellToken;
                 return true;
