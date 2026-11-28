@@ -41,4 +41,27 @@
     <VerticalAlignment x:Key="DockIndicatorVerticalAlignment">Bottom</VerticalAlignment>
     <Thickness x:Key="DockIndicatorMargin">0,0,0,1</Thickness>
     <GridLength x:Key="DockIndicatorRowHeight">6</GridLength>
+
+    <!-- Theme-pack style tokens. Code-applied values are read and clamped through Services/App/DockStyleTokens.cs. -->
+    <!-- Inner gap before the first and after the last dock item (top/bottom on side docks). -->
+    <sys:Double x:Key="DockContentPaddingStart">10</sys:Double>
+    <sys:Double x:Key="DockContentPaddingEnd">10</sys:Double>
+    <!-- Outer gap to the screen edges: floating dock, then full-width dock (Fill mode always uses 0). -->
+    <sys:Double x:Key="DockSideInsetLeft">12</sys:Double>
+    <sys:Double x:Key="DockSideInsetRight">12</sys:Double>
+    <sys:Double x:Key="DockFullWidthSideInsetLeft">6</sys:Double>
+    <sys:Double x:Key="DockFullWidthSideInsetRight">6</sys:Double>
+    <!-- Running indicator: a running app, then the foreground app. Radius = half the size gives a dot; 0 a square. -->
+    <sys:Double x:Key="DockIndicatorRunningWidth">4</sys:Double>
+    <sys:Double x:Key="DockIndicatorRunningHeight">4</sys:Double>
+    <sys:Double x:Key="DockIndicatorRunningRadius">2</sys:Double>
+    <sys:Double x:Key="DockIndicatorRunningOpacity">0.4</sys:Double>
+    <sys:Double x:Key="DockIndicatorActiveWidth">5</sys:Double>
+    <sys:Double x:Key="DockIndicatorActiveHeight">5</sys:Double>
+    <sys:Double x:Key="DockIndicatorActiveRadius">2.5</sys:Double>
+    <sys:Double x:Key="DockIndicatorActiveOpacity">1</sys:Double>
+    <!-- Distance of the indicator from the screen-side edge of its button (side docks add 1). -->
+    <sys:Double x:Key="DockIndicatorGap">1</sys:Double>
+    <!-- Gap on each side of every pinned tray icon. -->
+    <sys:Double x:Key="PinnedTrayIconSpacing">1</sys:Double>
 </ResourceDictionary>

@@ -117,6 +117,50 @@ The dock and menu glass (`DockMaterial`, `MenuMaterial`) take their colors from 
 
 Token names are listed in [Design/Tokens/](../Design/Tokens/) (`Typography`, `Spacing`, `Radii`, `Layout`, `Motion`), [Design/Palettes/Dark.xaml](../Design/Palettes/Dark.xaml), and [Design/Widgets.xaml](../Design/Widgets.xaml).
 
+## Dock style tokens
+
+These tokens tune the dock's geometry and hover/indicator look. Put them in `widgets/pack.json` like any other token (in `tokens`, `dark` or `light`). They are read when the dock lays itself out, so restart OpenTaskbar after editing them.
+
+```jsonc
+{
+  "tokens": {
+    "DockContentPaddingStart": 16,      // inner gap before the first item
+    "DockContentPaddingEnd": 16,        // inner gap after the last item
+    "DockSideInsetLeft": 24,            // floating dock: gap to the left screen edge
+    "DockSideInsetRight": 24,
+    "DockFullWidthSideInsetLeft": 0,    // full-width dock (Fill mode is always flush)
+    "DockFullWidthSideInsetRight": 0,
+    "DockHoverScale": 1.3,              // magnification peak, 1.0 to 2.0
+    "DockButtonHover": "#22FFFFFF",     // plate behind a hovered app icon
+    "DockButtonPressed": "#33FFFFFF",
+    "DockIndicatorRunningWidth": 12,    // a pill instead of a dot
+    "DockIndicatorRunningHeight": 3,
+    "DockIndicatorRunningRadius": 1.5,
+    "DockIndicatorRunningOpacity": 0.5,
+    "DockIndicatorActiveWidth": 18,
+    "DockIndicatorActiveHeight": 3,
+    "DockIndicatorActiveRadius": 1.5,
+    "DockIndicatorActiveOpacity": 1,
+    "DockIndicatorGap": 2,              // distance from the screen-side edge
+    "PinnedTrayIconSpacing": 3          // gap on each side of a pinned tray icon
+  }
+}
+```
+
+| Token | Default | Range | Notes |
+| :--- | :--- | :--- | :--- |
+| `DockContentPaddingStart`, `DockContentPaddingEnd` | `10` | 0 to 64 | Top and bottom on side docks |
+| `DockSideInsetLeft`, `DockSideInsetRight` | `12` | 0 to 200 | Top and bottom on side docks |
+| `DockFullWidthSideInsetLeft`, `DockFullWidthSideInsetRight` | `6` | 0 to 200 | Ignored in Fill mode |
+| `DockHoverScale` | `1.5` | 1.0 to 2.0 | `1` keeps icons at rest size |
+| `DockButtonHover`, `DockButtonPressed` | transparent | Brush | App icons only; shell buttons use `ShellButtonHover` and `ShellButtonPressed` |
+| `DockIndicatorRunningWidth`, `…Height`, `…Radius`, `…Opacity` | `4`, `4`, `2`, `0.4` | Number | A running app; a radius of half the size draws a dot, `0` a square |
+| `DockIndicatorActiveWidth`, `…Height`, `…Radius`, `…Opacity` | `5`, `5`, `2.5`, `1` | Number | The foreground app |
+| `DockIndicatorGap` | `1` | 0 to 12 | Side docks add 1 |
+| `PinnedTrayIconSpacing` | `1` | 0 to 16 | The space between two icons is twice this |
+
+The indicator color follows `AccentBrush`. Values outside a range are clamped; values of the wrong type are skipped and logged.
+
 ## Licensing
 
 Custom icon packs should only contain images you have permission to distribute. App logos may be trademarks. Bundled themes do not ship replacement app icons.

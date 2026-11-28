@@ -73,6 +73,7 @@ ShellTokenChecks();
 checks += FjordFilesFeatureChecks.RunSettings();
 LiveDragMathChecks();
 checks += FlexSpacerChecks.Run();
+checks += DockStyleTokenChecks.Run();
 DragDropAndShowDesktopChecks();
 DockGroupsProfilesAndPinsChecks();
 checks += RunningAppChecks.Run();
