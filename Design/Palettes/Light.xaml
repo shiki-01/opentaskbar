@@ -55,6 +55,9 @@
         <!-- Shell buttons have no resting fill; their hover/press feedback must stay clearly visible on glass. -->
         <SolidColorBrush x:Key="ShellButtonHover" Color="#1A000000" />
         <SolidColorBrush x:Key="ShellButtonPressed" Color="#30000000" />
+        <!-- Optional app-icon hover/press plates; transparent so the default dock shows none. -->
+        <SolidColorBrush x:Key="DockButtonHover" Color="#00000000" />
+        <SolidColorBrush x:Key="DockButtonPressed" Color="#00000000" />
     <SolidColorBrush x:Key="SurfaceSelected" Color="#0D000000" />
     <SolidColorBrush x:Key="DockWidgetSurface" Color="#AFFFFFFF" />
     <SolidColorBrush x:Key="SurfaceSelectedStrong" Color="#16000000" />

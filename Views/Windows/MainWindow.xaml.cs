@@ -3602,15 +3602,17 @@ public partial class MainWindow : Window
     {
         // Edge-to-edge fill removes the side gaps entirely (Windows-style full-width taskbar); regular full-width
         // keeps its small inset so the rounded surface does not clip against the screen edge.
-        var side = IsEdgeToEdge ? 0 : IsFullWidth ? DockMetrics.FullWidthSideInset : DockMetrics.SideInset;
+        // Theme packs can set each side separately (DockSideInset*/DockFullWidthSideInset*); on side docks the
+        // "left" value is the top gap and the "right" value the bottom gap.
+        var (sideStart, sideEnd) = DockSideInsets;
         // Fill mode deliberately drops the bottom gap so the bar reaches the screen edge.
         var bottomGap = IsFillHeight ? 0 : ExternalBottomGap;
         // The headroom row/column already supplies the external top gap; the surface only needs its bottom spacing.
         DockSurface.Margin = Edge switch
         {
-            DockEdge.Left => new Thickness(bottomGap, side, 0, side),
-            DockEdge.Right => new Thickness(0, side, bottomGap, side),
-            _ => new Thickness(side, 0, side, bottomGap)
+            DockEdge.Left => new Thickness(bottomGap, sideStart, 0, sideEnd),
+            DockEdge.Right => new Thickness(0, sideStart, bottomGap, sideEnd),
+            _ => new Thickness(sideStart, 0, sideEnd, bottomGap)
         };
     }
 
@@ -3669,20 +3671,25 @@ public partial class MainWindow : Window
         Application.Current.Resources["DockUtilityGlyphSize"] = Math.Round(profile.Icon * 0.6);
         PinnedTrayStrip.SetIconScale(profile.Icon);
         Application.Current.Resources["StartLogoSize"] = Application.Current.Resources["DockApplicationIconSize"] is double currentSize ? currentSize : 36.0;
-        DockFrame.Padding = new Thickness(10, profile.VerticalPadding, 10, profile.VerticalPadding);
+        // Inner gap before the first and after the last item; theme packs can set each end separately.
+        var (padStart, padEnd) = DockContentPadding;
+        DockFrame.Padding = new Thickness(padStart, profile.VerticalPadding, padEnd, profile.VerticalPadding);
         DockFrame.CornerRadius = new CornerRadius(radius);
         DockInnerBevel.CornerRadius = new CornerRadius(Math.Max(0, radius - 1));
         DockScrollViewer.ExternalIndicatorCornerRadius = Math.Max(0, radius - 1);
         DockSheen.CornerRadius = new CornerRadius(radius);
-        DockSheen.Margin = new Thickness(-10, -profile.VerticalPadding, -10, -profile.VerticalPadding);
+        DockSheen.Margin = new Thickness(-padStart, -profile.VerticalPadding, -padEnd, -profile.VerticalPadding);
         DockDynamicGlintBorder.CornerRadius = new CornerRadius(radius, radius, 0, 0);
         DockDynamicGlowBorder.CornerRadius = new CornerRadius(radius, radius, 0, 0);
-        DockDynamicGlintBorder.Margin = new Thickness(-10, -profile.VerticalPadding, -10, 0);
-        DockDynamicGlowBorder.Margin = new Thickness(-10, -profile.VerticalPadding, -10, 0);
-        var bevelH = -9;
+        DockDynamicGlintBorder.Margin = new Thickness(-padStart, -profile.VerticalPadding, -padEnd, 0);
+        DockDynamicGlowBorder.Margin = new Thickness(-padStart, -profile.VerticalPadding, -padEnd, 0);
+        var bevelStart = -Math.Max(0, padStart - 1);
+        var bevelEnd = -Math.Max(0, padEnd - 1);
         var bevelV = -profile.VerticalPadding + 1;
-        DockInnerBevel.Margin = IsVertical ? new Thickness(bevelV, bevelH, bevelV, bevelH) : new Thickness(bevelH, bevelV, bevelH, bevelV);
-        if (IsVertical) DockFrame.Padding = new Thickness(profile.VerticalPadding + 4, 10, profile.VerticalPadding + 4, 10);
+        DockInnerBevel.Margin = IsVertical
+            ? new Thickness(bevelV, bevelStart, bevelV, bevelEnd)
+            : new Thickness(bevelStart, bevelV, bevelEnd, bevelV);
+        if (IsVertical) DockFrame.Padding = new Thickness(profile.VerticalPadding + 4, padStart, profile.VerticalPadding + 4, padEnd);
         // Widget cards are laid out at their real height (34–46 DIP) through the dynamic WidgetHeight resource.
         // Only when the cell is outside that band is a residual scale applied; a fractional LayoutTransform on
         // Display-formatted text is what made compact-dock widgets look blurry.
@@ -3765,7 +3772,7 @@ public partial class MainWindow : Window
         // upscaled/soft bitmaps that looked blurry once drawn at the small dock size.
         var pixels = ApplicationIconProvider.ComputeApplicationIconPixels(Math.Max(18, Profile.Icon * 0.95), dpiScale);
         ApplicationIconProvider.PreferredIconPixels = pixels;
-        ApplicationIconProvider.HoverIconPixels = ApplicationIconProvider.ComputeHoverIconPixels(pixels, DockMetrics.HoverScale);
+        ApplicationIconProvider.HoverIconPixels = ApplicationIconProvider.ComputeHoverIconPixels(pixels, MagnificationPeakScale);
         ThemePacks.PreferredIconPixels = pixels;
         // Draw the snapped bitmap at its native pixel size, capped to the dock cell so it never clips on the
         // right/bottom (e.g. LibreWolf at medium dock size).

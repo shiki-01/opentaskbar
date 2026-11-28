@@ -216,7 +216,7 @@ public partial class MainWindow
             && _preferences.Current.EffectiveAnimationsEnabled
             && _dockWidthOverride is null
             && _preferences.Current.MagnificationExpandsDock
-            ? DockFisheyeLayout.PeakExpansionNeed(Profile.Cell, DockMetrics.HoverScale)
+            ? DockFisheyeLayout.PeakExpansionNeed(Profile.Cell, MagnificationPeakScale)
             : 0.0;
         var shadowMarginPerSide = ComputeShadowMarginPerSide(DockShadowLayer.Effect);
         var preserveFullEdgeForAutoHide = forceFullMonitorSpan || _preferences.Current.AutoHide != AutoHideMode.Disabled;

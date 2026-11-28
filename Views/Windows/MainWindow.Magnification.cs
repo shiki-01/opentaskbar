@@ -366,7 +366,7 @@ public partial class MainWindow
     {
         if (_magnificationTargets.Count == 0) return;
         var fraction = DockFisheyeLayout.ComputeExpansionFraction(
-            Profile.Cell, DockMetrics.HoverScale, _availableExpansion);
+            Profile.Cell, MagnificationPeakScale, _availableExpansion);
         var radius = DockFisheyeLayout.InfluenceRadiusForExpansion(Profile.Cell, fraction);
 
         _currentMagnifiedBuffer.Clear();
@@ -395,7 +395,7 @@ public partial class MainWindow
         var appIconSize = TryFindResource("DockApplicationIconSize") as double? ?? profile.Icon;
         var visualIconSize = Math.Max(profile.Icon, appIconSize);
         _effectiveMaxScale = DockFisheyeLayout.ComputeEffectiveMaxScale(
-            profile.Cell, visualIconSize, DockMetrics.HoverScale, _availableExpansion);
+            profile.Cell, visualIconSize, MagnificationPeakScale, _availableExpansion);
     }
 
     /// <summary>Samples the un-magnified surface width only from a rest-phase layout pass.</summary>

@@ -668,8 +668,12 @@ public sealed class PinnedTrayStrip : StackPanel
         return ordered;
     }
 
-    private static Thickness ItemMargin(bool vertical) =>
-        vertical ? new Thickness(0, 1, 0, 1) : new Thickness(1, 0, 1, 0);
+    /// <summary>Gap on each side of every tray icon, from the PinnedTrayIconSpacing theme token (default 1).</summary>
+    private Thickness ItemMargin(bool vertical)
+    {
+        var spacing = DockStyleTokens.Read(DockStyleTokens.PinnedTrayIconSpacing, key => TryFindResource(key));
+        return vertical ? new Thickness(0, spacing, 0, spacing) : new Thickness(spacing, 0, spacing, 0);
+    }
 
     private void HostIcons_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
         QueueHostRefresh();
