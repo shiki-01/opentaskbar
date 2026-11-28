@@ -71,10 +71,19 @@ public partial class MainWindow
         if (!ActiveFlexSpacers.Any()) return;
 
         var vertical = IsVertical;
+        if (!IsFullWidth)
+        {
+            CollapseFlexSpacers();
+            return;
+        }
+
         // Fixed spacers are ordinary content: give them their width first so the strip is measured with it.
-        CollapseFlexSpacers();
+        // Flexible spacers keep their current length here and are subtracted below. Resetting them to zero first
+        // would change the strip's size on every fit, raise SizeChanged, schedule another fit and never settle.
+        foreach (var fixedSpacer in ActiveFlexSpacers.Where(spacer => !spacer.IsFlexible))
+            fixedSpacer.SetRestLength(fixedSpacer.FixedLength ?? 0, vertical);
         var spacers = ActiveFlexibleSpacers.ToList();
-        if (spacers.Count == 0 || !IsFullWidth) return;
+        if (spacers.Count == 0) return;
 
         DockScrollViewer.UpdateLayout();
         var current = spacers.Sum(spacer => spacer.CurrentLength);
