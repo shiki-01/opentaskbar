@@ -1,12 +1,14 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using OpenTaskbar.Services;
 
 namespace OpenTaskbar;
 
 /// <summary>
-/// User-chosen items of the dock's background context menu. "Customize menu" lists every hideable item with a check
-/// mark; unchecked items are collapsed whenever the menu opens and the separators around them are tidied up.
+/// User-chosen items of the dock's background context menu. "Customize menu" lists every item with a check mark;
+/// unchecked items are collapsed whenever the menu opens and the separators around them are tidied up. Holding Shift
+/// while opening the menu shows every item once, and Settings → Dock lists them too, so nothing is ever lost.
 /// </summary>
 public partial class MainWindow
 {
@@ -15,15 +17,22 @@ public partial class MainWindow
     {
         if (FindMenuItem(contextMenu, DockMenuItems.CustomizeTag) is not { } customize) return;
         var hidden = _preferences.Current.HiddenDockMenuItems;
+        // Shift is the escape hatch: everything the user hid shows up for this one opening.
+        var revealAll = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+
+        if (_mirrorOf is not null) customize.Visibility = Visibility.Collapsed;
+        else if (!DockMenuItems.IsHidden(hidden, DockMenuItems.CustomizeTag) || revealAll) customize.Visibility = Visibility.Visible;
 
         // Only collapse: other code decides when an item is relevant, and a hidden item must stay hidden.
-        foreach (var item in contextMenu.Items.OfType<MenuItem>())
+        if (!revealAll)
         {
-            if (DockMenuItems.IsHidden(hidden, item.Tag as string)) item.Visibility = Visibility.Collapsed;
+            foreach (var item in contextMenu.Items.OfType<MenuItem>())
+            {
+                if (DockMenuItems.IsHidden(hidden, item.Tag as string)) item.Visibility = Visibility.Collapsed;
+            }
         }
         TidyDockMenuSeparators(contextMenu);
 
-        customize.Visibility = _mirrorOf is null ? Visibility.Visible : Visibility.Collapsed;
         customize.Items.Clear();
         foreach (var item in contextMenu.Items.OfType<MenuItem>())
         {
@@ -50,9 +59,10 @@ public partial class MainWindow
             ReportError(error);
             return;
         }
-        // Reflect the change in the open menu. Showing an item again restores it; whether it is relevant right now
-        // is decided again the next time the menu opens.
-        item.Visibility = hide ? Visibility.Collapsed : Visibility.Visible;
+        // Hiding takes effect in the open menu at once. A shown item comes back the next time the menu opens, when
+        // the code that decides whether it is relevant (a spacer, a widget, an icon) has run again.
+        if (!hide) return;
+        item.Visibility = Visibility.Collapsed;
         TidyDockMenuSeparators(contextMenu);
     }
 

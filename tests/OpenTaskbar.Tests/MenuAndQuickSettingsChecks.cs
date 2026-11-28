@@ -37,8 +37,12 @@ internal static class MenuAndQuickSettingsChecks
             "Unknown controls must leave the selection unchanged.");
 
         // Dock menu: only hideable tags count, the list stays in menu order and empties to null.
-        Check(!DockMenuItems.Hideable.Contains("CustomizeDockMenu") && !DockMenuItems.Hideable.Contains("RemoveWidgetMenu"),
-            "The customization submenu and contextual items must not be hideable.");
+        Check(DockMenuItems.Hideable.Contains("CustomizeDockMenu") && DockMenuItems.Hideable.Contains("RemoveWidgetMenu")
+              && DockMenuItems.Hideable.Contains("SettingsMenu") && DockMenuItems.Hideable.Contains("ExitMenu"),
+            "Every dock menu item, including Customize, Settings, Exit and contextual items, must be hideable.");
+        Check(DockMenuItems.Entries.Select(entry => entry.Tag).Distinct(StringComparer.Ordinal).Count() == DockMenuItems.Entries.Count
+              && DockMenuItems.Entries.All(entry => !string.IsNullOrWhiteSpace(entry.LabelKey)),
+            "Menu entries must have unique tags and a label for Settings.");
         var hidden = DockMenuItems.Toggle(null, "SignOutMenu", hide: true);
         hidden = DockMenuItems.Toggle(hidden, "OpenLauncherMenu", hide: true);
         Check(hidden is not null && hidden.SequenceEqual(["OpenLauncherMenu", "SignOutMenu"]),
@@ -46,9 +50,9 @@ internal static class MenuAndQuickSettingsChecks
         Check(DockMenuItems.IsHidden(hidden, "SignOutMenu") && !DockMenuItems.IsHidden(hidden, "TaskManagerMenu")
               && !DockMenuItems.IsHidden(hidden, null),
             "Lookup must report exactly the hidden items.");
-        Check(ReferenceEquals(DockMenuItems.Toggle(hidden, "ExitMenu", hide: true), hidden)
-              && !DockMenuItems.IsHidden(["ExitMenu"], "ExitMenu"),
-            "Items outside the hideable set must never be hidden.");
+        Check(ReferenceEquals(DockMenuItems.Toggle(hidden, "NotAMenuItem", hide: true), hidden)
+              && !DockMenuItems.IsHidden(["NotAMenuItem"], "NotAMenuItem"),
+            "Unknown tags must never be hidden.");
         hidden = DockMenuItems.Toggle(hidden, "SignOutMenu", hide: false);
         hidden = DockMenuItems.Toggle(hidden, "OpenLauncherMenu", hide: false);
         Check(hidden is null, "Showing every item again must store no list.");

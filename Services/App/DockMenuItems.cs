@@ -2,23 +2,38 @@ namespace OpenTaskbar.Services;
 
 /// <summary>
 /// Which items of the dock's background context menu the user hid (<c>DockSettings.HiddenDockMenuItems</c>).
-/// Items are identified by their menu item <c>Tag</c>. Settings, Exit and the customization submenu itself can
-/// never be hidden, so the menu always keeps a way back.
+/// Items are identified by their menu item <c>Tag</c>. Every item can be hidden, including Settings, Exit and the
+/// customization submenu itself; Settings → Dock → Context menu always lists them again, and holding Shift while
+/// opening the menu shows every item for that one time.
 /// </summary>
 public static class DockMenuItems
 {
     /// <summary>Tag of the submenu that lists the items below with check marks.</summary>
     public const string CustomizeTag = "CustomizeDockMenu";
 
-    /// <summary>Every hideable item, in menu order.</summary>
-    public static IReadOnlyList<string> Hideable { get; } =
+    /// <summary>Prefix of a label key that lives in the Fjord Files catalog instead of UiText.</summary>
+    public const string FjordLabelPrefix = "fjord:";
+
+    /// <summary>Every hideable item in menu order, with the localization key of its label.</summary>
+    public static IReadOnlyList<(string Tag, string LabelKey)> Entries { get; } =
     [
-        "OpenLauncherMenu", "PinApplicationMenu", "AddStackMenu", "NewGroup", "AddFlexSpacerMenu", "ProfilesMenu",
-        "FocusModeMenu", "UpdateMenu", "TaskManagerMenu", "FjordFilesMenu", "OpenFileExplorerMenu",
-        "OpenRunDialogMenu", "OpenTerminalMenu", "OpenTerminalAdminMenu", "OpenDeviceManagerMenu",
-        "OpenDiskManagementMenu", "OpenComputerManagementMenu", "OpenEventViewerMenu", "OpenNetworkConnectionsMenu",
-        "LockWorkstationMenu", "SignOutMenu", "RestartComputerMenu", "ShutDownComputerMenu"
+        ("OpenLauncherMenu", "OpenLauncher"), ("PinApplicationMenu", "PinApplication"), ("AddStackMenu", "AddStack"),
+        ("NewGroup", "NewGroup"), ("AddFlexSpacerMenu", "AddFlexSpacer"), ("AddFixedSpacerMenu", "AddFixedSpacer"),
+        ("ProfilesMenu", "Profiles"), ("FocusModeMenu", "FocusMode"), ("LockItemsMenu", "LockDockItems"),
+        ("UpdateMenu", "CheckForUpdates"), ("TaskManagerMenu", "TaskManager"), ("FjordFilesMenu", FjordLabelPrefix + "Title"),
+        ("OpenFileExplorerMenu", "OpenFileExplorer"), ("OpenRunDialogMenu", "OpenRunDialog"), ("OpenTerminalMenu", "OpenTerminal"),
+        ("OpenTerminalAdminMenu", "OpenTerminalAdmin"), ("OpenDeviceManagerMenu", "OpenDeviceManager"),
+        ("OpenDiskManagementMenu", "OpenDiskManagement"), ("OpenComputerManagementMenu", "OpenComputerManagement"),
+        ("OpenEventViewerMenu", "OpenEventViewer"), ("OpenNetworkConnectionsMenu", "OpenNetworkConnections"),
+        ("LockWorkstationMenu", "LockWorkstation"), ("SignOutMenu", "SignOut"), ("RestartComputerMenu", "RestartComputer"),
+        ("ShutDownComputerMenu", "ShutDownComputer"), ("SettingsMenu", "Settings"), (CustomizeTag, "CustomizeDockMenu"),
+        ("RemoveWidgetMenu", "RemoveWidget"), ("RemoveFlexSpacerMenu", "RemoveFlexSpacer"), ("SetSpacerWidthMenu", "SetSpacerWidth"),
+        ("MakeSpacerFlexibleMenu", "MakeSpacerFlexible"), ("RemoveAllFlexSpacersMenu", "RemoveAllFlexSpacers"),
+        ("ChangeIconMenu", "ChangeIcon"), ("ResetIconMenu", "ResetIcon"), ("ExitMenu", "Exit")
     ];
+
+    /// <summary>Every hideable item, in menu order.</summary>
+    public static IReadOnlyList<string> Hideable { get; } = Entries.Select(entry => entry.Tag).ToArray();
 
     /// <summary>Whether <paramref name="tag"/> is hidden by the user.</summary>
     public static bool IsHidden(IReadOnlyList<string>? hidden, string? tag) =>

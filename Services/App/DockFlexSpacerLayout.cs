@@ -119,6 +119,55 @@ public static class DockFlexSpacerLayout
         return lengths;
     }
 
+    /// <summary>Width a new fixed spacer starts with (DIP).</summary>
+    public const double DefaultFixedWidth = 24;
+
+    /// <summary>Smallest and largest width a fixed spacer may have (DIP).</summary>
+    public const double MinFixedWidth = 1, MaxFixedWidth = 400;
+
+    /// <summary>
+    /// The fixed width of <paramref name="token"/> from <c>DockSettings.FixedSpacerWidths</c>, clamped to the allowed
+    /// range, or null when the spacer is flexible.
+    /// </summary>
+    public static double? FixedWidth(IReadOnlyDictionary<string, int>? widths, string token)
+    {
+        if (widths is null) return null;
+        foreach (var (key, value) in widths)
+        {
+            if (string.Equals(key, token, StringComparison.OrdinalIgnoreCase))
+                return Math.Clamp(value, MinFixedWidth, MaxFixedWidth);
+        }
+        return null;
+    }
+
+    /// <summary>Parses a width typed by the user ("32", " 32 px") into the allowed range; null when unusable.</summary>
+    public static int? ParseFixedWidth(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var digits = new string(text.Trim().TakeWhile(char.IsAsciiDigit).ToArray());
+        if (!int.TryParse(digits, System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var width))
+            return null;
+        return width is >= (int)MinFixedWidth and <= (int)MaxFixedWidth ? width : null;
+    }
+
+    /// <summary>
+    /// A copy of the width map with <paramref name="token"/> set to <paramref name="width"/> (fixed) or removed when
+    /// <paramref name="width"/> is null (flexible). Entries for tokens no longer in <paramref name="order"/> are dropped,
+    /// and an empty map becomes null.
+    /// </summary>
+    public static IReadOnlyDictionary<string, int>? WithFixedWidth(
+        IReadOnlyDictionary<string, int>? widths, IReadOnlyList<string> order, string token, int? width)
+    {
+        var result = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (key, value) in widths ?? new Dictionary<string, int>())
+        {
+            if (IsSpacerToken(key) && order.Contains(key, StringComparer.OrdinalIgnoreCase)) result[key] = value;
+        }
+        if (width is { } fixedWidth) result[token] = (int)Math.Clamp(fixedWidth, MinFixedWidth, MaxFixedWidth);
+        else result.Remove(token);
+        return result.Count == 0 ? null : result;
+    }
+
     private static bool IsLauncherToken(string token) =>
         token.StartsWith("app:", StringComparison.OrdinalIgnoreCase)
         || token.StartsWith("group:", StringComparison.OrdinalIgnoreCase)

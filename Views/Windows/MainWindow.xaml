@@ -46,10 +46,12 @@
             <MenuItem Header="{local:Loc AddStack}" Icon="{StaticResource IconFolderPlus}" Tag="AddStackMenu" Click="AddStack_Click" />
             <MenuItem Header="{local:Loc NewGroup}" Icon="{StaticResource IconLayers}" Tag="NewGroup" Click="NewGroup_Click" />
             <MenuItem Header="{local:Loc AddFlexSpacer}" Icon="{StaticResource IconChevronsRight}" Tag="AddFlexSpacerMenu" Click="AddFlexSpacer_Click" />
+            <MenuItem Header="{local:Loc AddFixedSpacer}" Icon="{StaticResource IconChevronsRight}" Tag="AddFixedSpacerMenu" Click="AddFixedSpacer_Click" />
             <MenuItem Header="{local:Loc Profiles}" Icon="{StaticResource IconLayers}" Tag="ProfilesMenu">
                 <MenuItem Header="…" />
             </MenuItem>
             <MenuItem Header="{local:Loc FocusMode}" Icon="{StaticResource IconEyeOff}" Tag="FocusModeMenu" IsCheckable="True" Click="ToggleFocusMode_Click" />
+            <MenuItem Header="{local:Loc LockDockItems}" Icon="{StaticResource IconPin}" Tag="LockItemsMenu" IsCheckable="True" Click="LockItems_Click" />
             <Separator />
             <MenuItem Header="{local:Loc CheckForUpdates}" Icon="{StaticResource IconRefresh}" Tag="UpdateMenu" Click="CheckUpdates_Click" />
             <MenuItem Header="{local:Loc TaskManager}" Icon="{StaticResource IconTaskManager}" Tag="TaskManagerMenu" Click="OpenTaskManager_Click" />
@@ -70,15 +72,17 @@
             <MenuItem Header="{local:Loc RestartComputer}" Icon="{StaticResource IconRefresh}" Tag="RestartComputerMenu" Click="RestartComputer_Click" />
             <MenuItem Header="{local:Loc ShutDownComputer}" Icon="{StaticResource IconExit}" Tag="ShutDownComputerMenu" Click="ShutDownComputer_Click" />
             <Separator />
-            <MenuItem Header="{local:Loc Settings}" Icon="{StaticResource IconSettings}" Click="OpenSettings_Click" />
+            <MenuItem Header="{local:Loc Settings}" Icon="{StaticResource IconSettings}" Tag="SettingsMenu" Click="OpenSettings_Click" />
             <MenuItem Header="{local:Loc CustomizeDockMenu}" Icon="{StaticResource IconSliders}" Tag="CustomizeDockMenu">
                 <MenuItem Header="…" />
             </MenuItem>
             <Separator />
             <MenuItem Header="{local:Loc RemoveWidget}" Icon="{StaticResource IconTrash}" Tag="RemoveWidgetMenu" Visibility="Collapsed" Click="RemoveWidgetMenu_Click" />
             <MenuItem Header="{local:Loc RemoveFlexSpacer}" Icon="{StaticResource IconTrash}" Tag="RemoveFlexSpacerMenu" Visibility="Collapsed" Click="RemoveFlexSpacer_Click" />
+            <MenuItem Header="{local:Loc SetSpacerWidth}" Icon="{StaticResource IconEdit}" Tag="SetSpacerWidthMenu" Visibility="Collapsed" Click="SetSpacerWidth_Click" />
+            <MenuItem Header="{local:Loc MakeSpacerFlexible}" Icon="{StaticResource IconChevronsRight}" Tag="MakeSpacerFlexibleMenu" Visibility="Collapsed" Click="MakeSpacerFlexible_Click" />
             <MenuItem Header="{local:Loc RemoveAllFlexSpacers}" Icon="{StaticResource IconTrash}" Tag="RemoveAllFlexSpacersMenu" Visibility="Collapsed" Click="RemoveAllFlexSpacers_Click" />
-            <MenuItem Header="{local:Loc Exit}" Icon="{StaticResource IconExit}" Click="ExitOpenTaskbar_Click" />
+            <MenuItem Header="{local:Loc Exit}" Icon="{StaticResource IconExit}" Tag="ExitMenu" Click="ExitOpenTaskbar_Click" />
         </ContextMenu>
         <ContextMenu x:Key="GroupContextMenu" Opened="DockContextMenu_Opened" Closed="DockContextMenu_Closed">
             <MenuItem Header="{local:Loc RenameGroup}" Icon="{StaticResource IconSettings}" Tag="RenameGroup" Click="RenameGroup_Click" />

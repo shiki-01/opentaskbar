@@ -179,6 +179,16 @@
                                 </DockPanel></Border>
                             </StackPanel></Border>
 
+                            <!-- Context menu: every item can be hidden from the dock menu and brought back here. -->
+                            <TextBlock Text="{local:Loc DockMenuSection}" Style="{StaticResource SettingsSectionHeading}" />
+                            <Border Style="{StaticResource SettingsRowsGroup}"><StackPanel>
+                                <Border Style="{StaticResource SettingsRowLast}"><StackPanel>
+                                    <TextBlock Text="{local:Loc CustomizeDockMenu}" Style="{StaticResource SettingsRowLabel}" />
+                                    <TextBlock Text="{local:Loc DockMenuSettingsDescription}" Style="{StaticResource SettingsRowDescription}" TextWrapping="Wrap" />
+                                    <UniformGrid x:Name="DockMenuItemsGrid" Columns="2" Margin="0,10,0,0" Loaded="DockMenuItemsGrid_Loaded" />
+                                </StackPanel></Border>
+                            </StackPanel></Border>
+
                             <!-- Dimensions -->
                             <TextBlock Text="{local:Loc Dimensions}" Style="{StaticResource SettingsSectionHeading}" />
                             <Border Style="{StaticResource SettingsRowsGroup}"><StackPanel>

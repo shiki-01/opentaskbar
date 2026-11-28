@@ -236,6 +236,7 @@ public partial class MainWindow : Window
             if (err is not null) ReportError(err);
         };
         _widgetCoordinator.WidgetRemoveRequested += RemoveDockWidget;
+        _widgetCoordinator.AllowWidgetReorder = !_preferences.Current.LockNonAppItems;
         _widgetCoordinator.DragEnded += CancelLiveDrag;
         TrayButton.Initialize(ReportError, CloseApplication, TerminateApplication);
         TrayButton.PinnedKeysProvider = () => _preferences.Current.PinnedTrayIcons;
@@ -1916,6 +1917,7 @@ public partial class MainWindow : Window
         {
             var isWidget = _contextTargetWidget is not null;
             SetMenuItemVisibility(contextMenu, "RemoveWidgetMenu", isWidget);
+            ApplyDockMenuCustomization(contextMenu);
             FocusContextMenu(contextMenu);
             return;
         }
@@ -2730,6 +2732,7 @@ public partial class MainWindow : Window
         _autoHideController?.SetMode(_preferences.Current.AutoHide);
         _replacementSession?.UpdateAutoHide(_preferences.Current.AutoHide != AutoHideMode.Disabled);
         ApplyBackdropHitTesting();
+        _widgetCoordinator.AllowWidgetReorder = !_preferences.Current.LockNonAppItems;
         _widgetCoordinator.Apply(_preferences.Current);
         ApplyWidgets(_preferences.Current.Widgets);
         if (_mirrorOf is null) _dynamicIslandManager.Apply(_preferences.Current, _islandWidgetItems);
@@ -3125,7 +3128,8 @@ public partial class MainWindow : Window
 
     private void LegacyWidget_PreviewMouseMove(object sender, MouseEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed || _draggedLegacyWidget is null || sender is not ContentControl host)
+        if (e.LeftButton != MouseButtonState.Pressed || _draggedLegacyWidget is null || sender is not ContentControl host
+            || _preferences.Current.LockNonAppItems)
         {
             return;
         }
@@ -3263,7 +3267,10 @@ public partial class MainWindow : Window
         _suspendDockPreferenceApply = true;
         try
         {
-            var error = _preferences.Save(settings with { DockItemOrder = tokens });
+            // Dragging the background-apps button once makes it keep the slot it was dropped in.
+            var followsOrder = settings.TrayButtonFollowsOrder
+                || string.Equals(token, "tray", StringComparison.OrdinalIgnoreCase);
+            var error = _preferences.Save(settings with { DockItemOrder = tokens, TrayButtonFollowsOrder = followsOrder });
             if (error is not null)
             {
                 ReportError(error);
