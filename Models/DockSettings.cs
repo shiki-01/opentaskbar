@@ -280,7 +280,13 @@ public sealed record DockSettings(
     // Quick Settings widget controls to show (see QuickSettingsItems); null shows every control.
     IReadOnlyList<string>? QuickSettingsItems = null,
     // Dock context menu items to hide, by menu item tag (see DockMenuItems); null hides none.
-    IReadOnlyList<string>? HiddenDockMenuItems = null)
+    IReadOnlyList<string>? HiddenDockMenuItems = null,
+    // Spacer token to a fixed width (DIP); spacers without an entry are flexible.
+    IReadOnlyDictionary<string, int>? FixedSpacerWidths = null,
+    // Widgets and spacers cannot be dragged while true; app icons still can.
+    bool LockNonAppItems = false,
+    // The background-apps (tray) button keeps the position it was dragged to instead of the right end.
+    bool TrayButtonFollowsOrder = false)
 {
     public const string DynamicIslandAllDisplays = "*";
     /// <summary>Effective animation state, suppressed while focus mode is active.</summary>

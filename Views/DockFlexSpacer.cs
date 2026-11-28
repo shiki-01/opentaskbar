@@ -33,6 +33,15 @@ public sealed class DockFlexSpacer : Border
     /// <summary>The <c>spacer:&lt;id&gt;</c> order token this element represents.</summary>
     public string Token { get; }
 
+    /// <summary>
+    /// Fixed length along the dock axis, or null for a flexible spacer. A fixed spacer keeps this length in every
+    /// layout mode and never gives length back to magnification.
+    /// </summary>
+    public double? FixedLength { get; set; }
+
+    /// <summary>Whether this spacer absorbs free length (true) or keeps <see cref="FixedLength"/> (false).</summary>
+    public bool IsFlexible => FixedLength is null;
+
     /// <summary>Resting length along the dock axis, before magnification takes any of it back.</summary>
     public double RestLength { get; private set; }
 

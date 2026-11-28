@@ -351,10 +351,11 @@ public partial class MainWindow
     {
         if (sender is not Button button) return;
         _shellDragButton = button;
-        // Start, Search, Task View and Background apps are pinned groups; only Show Desktop can move.
+        // Start, Search and Task View are pinned groups; Show Desktop and Background apps can move.
         _shellDragToken = button.Name switch
         {
             nameof(ShowDesktopButton) => "peek",
+            nameof(TrayButton) => "tray",
             _ => null
         };
         _shellDragStartPoint = e.GetPosition(this);
@@ -427,7 +428,7 @@ public partial class MainWindow
         if (e.Data.GetData(typeof(string)) is string shellToken)
         {
             if ((ShellDockTokens.Contains(shellToken, StringComparer.OrdinalIgnoreCase)
-                    && !DockItemOrdering.IsPinned(shellToken))
+                    && !DockItemOrdering.IsFixedInPlace(shellToken))
                 || DockFlexSpacerLayout.IsSpacerToken(shellToken))
             {
                 token = shellToken;
@@ -440,7 +441,7 @@ public partial class MainWindow
 
     // Collapsed or zero-size widgets do not occupy a drop slot.
     private IEnumerable<KeyValuePair<string, FrameworkElement>> VisibleDockItems() =>
-        _dockItemElements.Where(item => !DockItemOrdering.IsPinned(item.Key)
+        _dockItemElements.Where(item => !DockItemOrdering.IsFixedInPlace(item.Key)
             && item.Value.IsVisible
             && (IsVertical ? item.Value.ActualHeight : item.Value.ActualWidth) > 0);
 

@@ -97,6 +97,28 @@ internal static class FlexSpacerChecks
                 $"Spacers must give back exactly the slot growth ({growth} DIP) up to their total length.");
         }
 
+        // Fixed spacers: width lookup, parsing and the stored map.
+        var widths = new Dictionary<string, int> { ["SPACER:2"] = 32, ["spacer:9"] = 5000, ["spacer:3"] = 0 };
+        Check(DockFlexSpacerLayout.FixedWidth(widths, "spacer:2") == 32 && DockFlexSpacerLayout.FixedWidth(widths, "spacer:1") is null,
+            "Fixed widths must be found case-insensitively; other spacers stay flexible.");
+        Check(DockFlexSpacerLayout.FixedWidth(widths, "spacer:9") == DockFlexSpacerLayout.MaxFixedWidth
+              && DockFlexSpacerLayout.FixedWidth(widths, "spacer:3") == DockFlexSpacerLayout.MinFixedWidth,
+            "Stored widths must be clamped to the allowed range.");
+        Check(DockFlexSpacerLayout.ParseFixedWidth(" 48 ") == 48 && DockFlexSpacerLayout.ParseFixedWidth("48px") == 48
+              && DockFlexSpacerLayout.ParseFixedWidth("0") is null && DockFlexSpacerLayout.ParseFixedWidth("401") is null
+              && DockFlexSpacerLayout.ParseFixedWidth("abc") is null && DockFlexSpacerLayout.ParseFixedWidth(null) is null,
+            "Typed widths must be whole pixels between 1 and 400.");
+        string[] spacerOrder = ["app:A", "spacer:1", "spacer:2"];
+        var fixedMap = DockFlexSpacerLayout.WithFixedWidth(widths, spacerOrder, "spacer:1", 24);
+        Check(fixedMap is not null && fixedMap.Count == 2
+              && DockFlexSpacerLayout.FixedWidth(fixedMap, "spacer:1") == 24 && DockFlexSpacerLayout.FixedWidth(fixedMap, "spacer:2") == 32,
+            "Fixing a spacer must keep other fixed spacers and drop ones no longer in the order.");
+        var flexibleAgain = DockFlexSpacerLayout.WithFixedWidth(fixedMap, spacerOrder, "spacer:1", null);
+        Check(flexibleAgain is not null && DockFlexSpacerLayout.FixedWidth(flexibleAgain, "spacer:1") is null,
+            "Making a spacer flexible must remove its width.");
+        Check(DockFlexSpacerLayout.WithFixedWidth(flexibleAgain, ["app:A"], "", null) is null,
+            "Pruning every stale width must leave no map.");
+
         return checks;
     }
 }

@@ -76,6 +76,7 @@ checks += FlexSpacerChecks.Run();
 checks += DockStyleTokenChecks.Run();
 checks += IconOverrideChecks.Run();
 checks += MenuAndQuickSettingsChecks.Run();
+checks += TrayOrderChecks.Run();
 DragDropAndShowDesktopChecks();
 DockGroupsProfilesAndPinsChecks();
 checks += RunningAppChecks.Run();

@@ -71,11 +71,22 @@ internal static class DockItemOrdering
         if (settings.ShowTaskViewButton) lead.Add("taskview");
 
         var result = new List<string>(lead);
-        result.AddRange(order.Where(token => !IsPinned(token)));
-        if (settings.ShowTrayButton) result.Add("tray");
+        // Once the user dragged the background-apps button, it keeps its saved slot; otherwise it trails the strip.
+        var trayInOrder = settings.TrayButtonFollowsOrder
+            && order.Contains("tray", StringComparer.OrdinalIgnoreCase);
+        result.AddRange(order.Where(token => !IsPinned(token)
+            || (trayInOrder && settings.ShowTrayButton && string.Equals(token, "tray", StringComparison.OrdinalIgnoreCase))));
+        if (settings.ShowTrayButton && !trayInOrder) result.Add("tray");
         if (settings.ShowRecycleBin) result.Add("bin");
         return result;
     }
+
+    /// <summary>
+    /// Whether <paramref name="token"/> can never be dragged: the leading shell buttons and the Recycle Bin. The
+    /// background-apps button is pinned in layout only until the user drags it.
+    /// </summary>
+    internal static bool IsFixedInPlace(string token) =>
+        IsPinned(token) && !string.Equals(token, "tray", StringComparison.OrdinalIgnoreCase);
 
     internal static IReadOnlyList<string> MoveVisibleItem(
         IReadOnlyList<string> savedOrder,

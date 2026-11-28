@@ -17,23 +17,32 @@ public partial class MainWindow
     private Point _flexSpacerDragStart;
     private DockFlexSpacer? _pressedFlexSpacer;
 
-    /// <summary>Spacers currently placed in the dock strip.</summary>
+    /// <summary>Spacers currently placed in the dock strip, flexible and fixed.</summary>
     private IEnumerable<DockFlexSpacer> ActiveFlexSpacers => _dockItemElements.Values.OfType<DockFlexSpacer>();
 
-    /// <summary>Total resting length of every placed spacer along the dock axis.</summary>
-    private double FlexSpacerRestTotal => ActiveFlexSpacers.Sum(spacer => spacer.RestLength);
+    /// <summary>Placed spacers that absorb free length; fixed spacers are excluded.</summary>
+    private IEnumerable<DockFlexSpacer> ActiveFlexibleSpacers => ActiveFlexSpacers.Where(spacer => spacer.IsFlexible);
 
-    /// <summary>Total length the spacers occupy right now (smaller than the rest total while magnified).</summary>
-    private double FlexSpacerCurrentTotal => ActiveFlexSpacers.Sum(spacer => spacer.CurrentLength);
+    /// <summary>Total resting length of every flexible spacer along the dock axis.</summary>
+    private double FlexSpacerRestTotal => ActiveFlexibleSpacers.Sum(spacer => spacer.RestLength);
+
+    /// <summary>Total length the flexible spacers occupy right now (smaller than the rest total while magnified).</summary>
+    private double FlexSpacerCurrentTotal => ActiveFlexibleSpacers.Sum(spacer => spacer.CurrentLength);
 
     /// <summary>Returns the cached element for a spacer token, creating it on first use.</summary>
     private DockFlexSpacer GetOrCreateFlexSpacerElement(string token)
     {
-        if (_flexSpacerElements.TryGetValue(token, out var existing)) return existing;
+        var fixedWidth = DockFlexSpacerLayout.FixedWidth(_preferences.Current.FixedSpacerWidths, token);
+        if (_flexSpacerElements.TryGetValue(token, out var existing))
+        {
+            existing.FixedLength = fixedWidth;
+            return existing;
+        }
 
         var spacer = new DockFlexSpacer(token)
         {
-            ContextMenu = (ContextMenu)FindResource("DockContextMenu")
+            ContextMenu = (ContextMenu)FindResource("DockContextMenu"),
+            FixedLength = fixedWidth
         };
         spacer.PreviewMouseLeftButtonDown += FlexSpacer_PreviewMouseLeftButtonDown;
         spacer.PreviewMouseLeftButtonUp += FlexSpacer_PreviewMouseLeftButtonUp;
@@ -42,10 +51,13 @@ public partial class MainWindow
         return spacer;
     }
 
-    /// <summary>Gives every spacer zero length; used whenever the dock is not full-width.</summary>
+    /// <summary>
+    /// Gives every flexible spacer zero length (used whenever the dock is not full-width); fixed spacers keep their
+    /// width in every mode.
+    /// </summary>
     private void CollapseFlexSpacers()
     {
-        foreach (var spacer in ActiveFlexSpacers) spacer.SetRestLength(0, IsVertical);
+        foreach (var spacer in ActiveFlexSpacers) spacer.SetRestLength(spacer.FixedLength ?? 0, IsVertical);
     }
 
     /// <summary>
@@ -56,15 +68,13 @@ public partial class MainWindow
     /// </summary>
     private void UpdateFlexSpacerExtents()
     {
-        var spacers = ActiveFlexSpacers.ToList();
-        if (spacers.Count == 0) return;
+        if (!ActiveFlexSpacers.Any()) return;
 
         var vertical = IsVertical;
-        if (!IsFullWidth)
-        {
-            CollapseFlexSpacers();
-            return;
-        }
+        // Fixed spacers are ordinary content: give them their width first so the strip is measured with it.
+        CollapseFlexSpacers();
+        var spacers = ActiveFlexibleSpacers.ToList();
+        if (spacers.Count == 0 || !IsFullWidth) return;
 
         DockScrollViewer.UpdateLayout();
         var current = spacers.Sum(spacer => spacer.CurrentLength);
@@ -100,7 +110,7 @@ public partial class MainWindow
     /// </summary>
     private void ShrinkFlexSpacersForAppliedSlots()
     {
-        var spacers = ActiveFlexSpacers.ToList();
+        var spacers = ActiveFlexibleSpacers.ToList();
         if (spacers.Count == 0) return;
         // Use the slot sizes actually written (sub-pixel writes are skipped), so the strip length stays exact.
         var slotGrowth = 0.0;
@@ -133,7 +143,7 @@ public partial class MainWindow
     private void FlexSpacer_PreviewMouseMove(object sender, MouseEventArgs e)
     {
         if (e.LeftButton != MouseButtonState.Pressed || _pressedFlexSpacer is null
-            || !ReferenceEquals(sender, _pressedFlexSpacer))
+            || !ReferenceEquals(sender, _pressedFlexSpacer) || _preferences.Current.LockNonAppItems)
         {
             return;
         }
@@ -166,11 +176,16 @@ public partial class MainWindow
     /// <summary>Shows "Remove spacer" only on a spacer and "Remove all spacers" only while any spacer is saved.</summary>
     private void UpdateFlexSpacerMenuItems(ContextMenu contextMenu)
     {
-        var onSpacer = _contextTargetElement is DockFlexSpacer;
+        var spacer = _contextTargetElement as DockFlexSpacer;
+        var onSpacer = spacer is not null;
         var anySaved = (_preferences.Current.DockItemOrder ?? []).Any(DockFlexSpacerLayout.IsSpacerToken);
         SetMenuItemVisibility(contextMenu, "AddFlexSpacerMenu", _mirrorOf is null);
+        SetMenuItemVisibility(contextMenu, "AddFixedSpacerMenu", _mirrorOf is null);
         SetMenuItemVisibility(contextMenu, "RemoveFlexSpacerMenu", onSpacer);
+        SetMenuItemVisibility(contextMenu, "SetSpacerWidthMenu", onSpacer && _mirrorOf is null);
+        SetMenuItemVisibility(contextMenu, "MakeSpacerFlexibleMenu", spacer is { IsFlexible: false } && _mirrorOf is null);
         SetMenuItemVisibility(contextMenu, "RemoveAllFlexSpacersMenu", anySaved && !onSpacer);
+        if (FindMenuItem(contextMenu, "LockItemsMenu") is { } lockItem) lockItem.IsChecked = _preferences.Current.LockNonAppItems;
     }
 
     private void AddFlexSpacer_Click(object sender, RoutedEventArgs e)
@@ -178,6 +193,51 @@ public partial class MainWindow
         var order = BuildEffectiveDockOrder();
         var token = DockFlexSpacerLayout.NextSpacerToken(order);
         SaveFlexSpacerOrder(DockFlexSpacerLayout.InsertSpacer(order, token, DockItemOrdering.PinnedLeadTokens));
+    }
+
+    /// <summary>Adds a spacer that keeps a fixed width (DockFlexSpacerLayout.DefaultFixedWidth) in every layout.</summary>
+    private void AddFixedSpacer_Click(object sender, RoutedEventArgs e)
+    {
+        var order = BuildEffectiveDockOrder();
+        var token = DockFlexSpacerLayout.NextSpacerToken(order);
+        var tokens = DockFlexSpacerLayout.InsertSpacer(order, token, DockItemOrdering.PinnedLeadTokens);
+        SaveFlexSpacerOrder(tokens, DockFlexSpacerLayout.WithFixedWidth(
+            _preferences.Current.FixedSpacerWidths, tokens, token, (int)DockFlexSpacerLayout.DefaultFixedWidth));
+    }
+
+    /// <summary>Asks for a width and makes the right-clicked spacer fixed at it.</summary>
+    private void SetSpacerWidth_Click(object sender, RoutedEventArgs e)
+    {
+        var target = (sender as MenuItem)?.Parent is ContextMenu menu ? menu.PlacementTarget : null;
+        if ((target ?? _contextTargetElement) is not DockFlexSpacer spacer) return;
+        var current = spacer.FixedLength ?? DockFlexSpacerLayout.DefaultFixedWidth;
+        var text = TextPrompt.Ask(UiText.Get("SetSpacerWidth"), UiText.Get("SpacerWidthPrompt"),
+            ((int)current).ToString(System.Globalization.CultureInfo.InvariantCulture));
+        if (text is null) return;
+        if (DockFlexSpacerLayout.ParseFixedWidth(text) is not { } width)
+        {
+            ReportError(UiText.Get("SpacerWidthPrompt"));
+            return;
+        }
+        var order = BuildEffectiveDockOrder();
+        SaveFlexSpacerOrder(order, DockFlexSpacerLayout.WithFixedWidth(_preferences.Current.FixedSpacerWidths, order, spacer.Token, width));
+    }
+
+    /// <summary>Turns the right-clicked fixed spacer back into a flexible one.</summary>
+    private void MakeSpacerFlexible_Click(object sender, RoutedEventArgs e)
+    {
+        var target = (sender as MenuItem)?.Parent is ContextMenu menu ? menu.PlacementTarget : null;
+        if ((target ?? _contextTargetElement) is not DockFlexSpacer spacer) return;
+        var order = BuildEffectiveDockOrder();
+        SaveFlexSpacerOrder(order, DockFlexSpacerLayout.WithFixedWidth(_preferences.Current.FixedSpacerWidths, order, spacer.Token, null));
+    }
+
+    /// <summary>Locks or unlocks dragging of widgets and spacers (app icons stay movable).</summary>
+    private void LockItems_Click(object sender, RoutedEventArgs e)
+    {
+        var locked = (sender as MenuItem)?.IsChecked ?? !_preferences.Current.LockNonAppItems;
+        var error = _preferences.Save(_preferences.Current with { LockNonAppItems = locked });
+        if (error is not null) ReportError(error);
     }
 
     private void RemoveFlexSpacer_Click(object sender, RoutedEventArgs e)
@@ -190,14 +250,21 @@ public partial class MainWindow
     private void RemoveAllFlexSpacers_Click(object sender, RoutedEventArgs e) =>
         SaveFlexSpacerOrder(DockFlexSpacerLayout.RemoveSpacers(BuildEffectiveDockOrder()));
 
-    private void SaveFlexSpacerOrder(IReadOnlyList<string> tokens)
+    private void SaveFlexSpacerOrder(IReadOnlyList<string> tokens) =>
+        SaveFlexSpacerOrder(tokens, DockFlexSpacerLayout.WithFixedWidth(_preferences.Current.FixedSpacerWidths, tokens, "", null));
+
+    private void SaveFlexSpacerOrder(IReadOnlyList<string> tokens, IReadOnlyDictionary<string, int>? fixedWidths)
     {
         var settings = _preferences.Current;
-        if (settings.DockItemOrder is { } saved && saved.SequenceEqual(tokens, StringComparer.OrdinalIgnoreCase)) return;
+        var sameOrder = settings.DockItemOrder is { } saved && saved.SequenceEqual(tokens, StringComparer.OrdinalIgnoreCase);
+        var sameWidths = (settings.FixedSpacerWidths?.Count ?? 0) == (fixedWidths?.Count ?? 0)
+            && (fixedWidths ?? new Dictionary<string, int>()).All(pair =>
+                DockFlexSpacerLayout.FixedWidth(settings.FixedSpacerWidths, pair.Key) == pair.Value);
+        if (sameOrder && sameWidths) return;
         _suspendDockPreferenceApply = true;
         try
         {
-            var error = _preferences.Save(settings with { DockItemOrder = tokens });
+            var error = _preferences.Save(settings with { DockItemOrder = tokens, FixedSpacerWidths = fixedWidths });
             if (error is not null)
             {
                 ReportError(error);

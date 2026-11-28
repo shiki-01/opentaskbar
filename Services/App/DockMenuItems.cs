@@ -13,8 +13,8 @@ public static class DockMenuItems
     /// <summary>Every hideable item, in menu order.</summary>
     public static IReadOnlyList<string> Hideable { get; } =
     [
-        "OpenLauncherMenu", "PinApplicationMenu", "AddStackMenu", "NewGroup", "AddFlexSpacerMenu", "ProfilesMenu",
-        "FocusModeMenu", "UpdateMenu", "TaskManagerMenu", "FjordFilesMenu", "OpenFileExplorerMenu",
+        "OpenLauncherMenu", "PinApplicationMenu", "AddStackMenu", "NewGroup", "AddFlexSpacerMenu", "AddFixedSpacerMenu",
+        "ProfilesMenu", "FocusModeMenu", "LockItemsMenu", "UpdateMenu", "TaskManagerMenu", "FjordFilesMenu", "OpenFileExplorerMenu",
         "OpenRunDialogMenu", "OpenTerminalMenu", "OpenTerminalAdminMenu", "OpenDeviceManagerMenu",
         "OpenDiskManagementMenu", "OpenComputerManagementMenu", "OpenEventViewerMenu", "OpenNetworkConnectionsMenu",
         "LockWorkstationMenu", "SignOutMenu", "RestartComputerMenu", "ShutDownComputerMenu"
