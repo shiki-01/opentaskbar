@@ -248,6 +248,8 @@
   "OpenRecycleBin": "ごみ箱を開く",
   "EmptyRecycleBin": "ごみ箱を空にする…",
   "AddStack": "フォルダー スタックを追加…",
+  "QuickSettingsVisibleItems": "クイック設定に表示する項目",
+  "CustomizeDockMenu": "メニューをカスタマイズ",
   "ChangeIcon": "アイコンを変更…",
   "ResetIcon": "元のアイコンに戻す",
   "IconImageFilter": "画像",

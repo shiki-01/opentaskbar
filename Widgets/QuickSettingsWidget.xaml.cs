@@ -66,16 +66,82 @@ public partial class QuickSettingsWidget : DockWidget
     protected override void OnSettingsChanged()
     {
         var orientation = Settings.Edge == DockEdge.Bottom ? Orientation.Horizontal : Orientation.Vertical;
-        if (ControlsStrip.Orientation == orientation) return;
+        var visibilityChanged = ApplyItemVisibility();
+        if (ControlsStrip.Orientation == orientation && !visibilityChanged) return;
         ControlsStrip.Orientation = orientation;
         ApplyDensityLayout();
     }
 
+    /// <summary>The dock controls in <see cref="QuickSettingsItems.All"/> order, paired with their ids.</summary>
+    private IEnumerable<(string Id, FrameworkElement Element)> ItemElements()
+    {
+        var ids = QuickSettingsItems.All;
+        for (var i = 0; i < ControlsStrip.Children.Count && i < ids.Count; i++)
+        {
+            if (ControlsStrip.Children[i] is FrameworkElement element) yield return (ids[i], element);
+        }
+    }
+
+    /// <summary>Shows only the controls chosen in DockSettings.QuickSettingsItems. Returns whether anything changed.</summary>
+    private bool ApplyItemVisibility()
+    {
+        var changed = false;
+        foreach (var (id, element) in ItemElements())
+        {
+            var visibility = QuickSettingsItems.IsVisible(Settings.QuickSettingsItems, id) ? Visibility.Visible : Visibility.Collapsed;
+            if (element.Visibility == visibility) continue;
+            element.Visibility = visibility;
+            changed = true;
+        }
+        return changed;
+    }
+
+    private IReadOnlyList<FrameworkElement> VisibleItems() =>
+        ControlsStrip.Children.OfType<FrameworkElement>().Where(child => child.Visibility == Visibility.Visible).ToArray();
+
+    /// <summary>"Show in Quick Settings": one check item per dock control; the last visible control cannot be hidden.</summary>
+    public override IReadOnlyList<Control>? BuildContextMenuItems()
+    {
+        var menu = new MenuItem { Header = UiText.Get("QuickSettingsVisibleItems") };
+        foreach (var id in QuickSettingsItems.All)
+        {
+            var item = new MenuItem { Header = UiText.Get(ItemLabelKey(id)), IsCheckable = true, StaysOpenOnClick = true, Tag = id };
+            item.Click += (_, _) =>
+            {
+                var updated = QuickSettingsItems.Toggle(Settings.QuickSettingsItems, id, item.IsChecked);
+                item.IsChecked = QuickSettingsItems.IsVisible(updated, id);
+                if (ReferenceEquals(updated, Settings.QuickSettingsItems)) return;
+                UpdateSettings?.Invoke(Settings with { QuickSettingsItems = updated });
+            };
+            menu.Items.Add(item);
+        }
+        menu.SubmenuOpened += (_, _) =>
+        {
+            foreach (var item in menu.Items.OfType<MenuItem>())
+                if (item.Tag is string id) item.IsChecked = QuickSettingsItems.IsVisible(Settings.QuickSettingsItems, id);
+        };
+        return [menu];
+    }
+
+    private static string ItemLabelKey(string id) => id switch
+    {
+        QuickSettingsItems.Wifi => SettingNames[Setting.Wifi],
+        QuickSettingsItems.Bluetooth => SettingNames[Setting.Bluetooth],
+        QuickSettingsItems.NightLight => SettingNames[Setting.NightLight],
+        QuickSettingsItems.Networks => "QuickAvailableNetworks",
+        QuickSettingsItems.Cast => "QuickCast",
+        QuickSettingsItems.WindowsPanel => "QuickOpenWindowsPanel",
+        _ => "WidgetQuickSettings"
+    };
+
     private double EstimateWidth(double gap, double padding)
     {
-        var buttonCount = ControlsStrip.Children.Count;
+        var visible = VisibleItems();
+        var buttonCount = Math.Max(1, visible.Count);
+        var pillCount = visible.Count(item => ReferenceEquals(item, WifiPill) || ReferenceEquals(item, BluetoothPill)
+            || ReferenceEquals(item, NightLightPill));
         var contentWidth = Settings.Edge == DockEdge.Bottom
-            ? ButtonSize * buttonCount + WifiPill.BorderThickness.Left * 2 * SettingNames.Count + gap * (buttonCount - 1)
+            ? ButtonSize * buttonCount + WifiPill.BorderThickness.Left * 2 * pillCount + gap * (buttonCount - 1)
             : ButtonSize + WifiPill.BorderThickness.Left * 2;
         return contentWidth + (Settings.Edge == DockEdge.Bottom ? 2 * padding : 0);
     }
@@ -90,14 +156,14 @@ public partial class QuickSettingsWidget : DockWidget
         if (horizontal) Card.ClearValue(HeightProperty);
         else Card.Height = double.NaN;
 
-        for (var i = 0; i < ControlsStrip.Children.Count; i++)
+        // The trailing gap belongs to every visible control except the last one, so hidden controls leave no gap.
+        var visible = VisibleItems();
+        for (var i = 0; i < visible.Count; i++)
         {
-            if (ControlsStrip.Children[i] is FrameworkElement item)
-            {
-                var trailingGap = i == ControlsStrip.Children.Count - 1 ? 0 : gap;
-                item.Margin = horizontal ? new Thickness(0, 0, trailingGap, 0) : new Thickness(0, 0, 0, trailingGap);
-                item.HorizontalAlignment = horizontal ? HorizontalAlignment.Stretch : HorizontalAlignment.Center;
-            }
+            var item = visible[i];
+            var trailingGap = i == visible.Count - 1 ? 0 : gap;
+            item.Margin = horizontal ? new Thickness(0, 0, trailingGap, 0) : new Thickness(0, 0, 0, trailingGap);
+            item.HorizontalAlignment = horizontal ? HorizontalAlignment.Stretch : HorizontalAlignment.Center;
         }
         RaiseContentWidthChanged();
     }

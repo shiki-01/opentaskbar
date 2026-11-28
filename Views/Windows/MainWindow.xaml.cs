@@ -1909,6 +1909,8 @@ public partial class MainWindow : Window
         }
         UpdateFlexSpacerMenuItems(contextMenu);
         UpdateIconOverrideMenuItems(contextMenu);
+        // Last, so items the user hid stay hidden whatever the code above decided.
+        ApplyDockMenuCustomization(contextMenu);
 
         if (pinnedApp is null)
         {
