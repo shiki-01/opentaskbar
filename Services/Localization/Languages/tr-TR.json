@@ -330,6 +330,8 @@
   "OpenRecycleBin": "Geri Dönüşüm Kutusu’nu aç",
   "EmptyRecycleBin": "Geri Dönüşüm Kutusu’nu boşalt…",
   "AddStack": "Klasör yığını ekle…",
+  "QuickSettingsVisibleItems": "Hızlı ayarlarda göster",
+  "CustomizeDockMenu": "Menüyü özelleştir",
   "ChangeIcon": "Simgeyi değiştir…",
   "ResetIcon": "Özgün simgeyi geri yükle",
   "IconImageFilter": "Görüntüler",

@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Открыть корзину",
   "EmptyRecycleBin": "Очистить корзину",
   "AddStack": "Добавить стек папки",
+  "QuickSettingsVisibleItems": "Показывать в быстрых настройках",
+  "CustomizeDockMenu": "Настроить меню",
   "ChangeIcon": "Изменить значок…",
   "ResetIcon": "Восстановить исходный значок",
   "IconImageFilter": "Изображения",

@@ -333,6 +333,8 @@
   "OpenRecycleBin": "Open Recycle Bin",
   "EmptyRecycleBin": "Empty Recycle Bin…",
   "AddStack": "Add folder stack…",
+  "QuickSettingsVisibleItems": "Show in Quick Settings",
+  "CustomizeDockMenu": "Customize menu",
   "ChangeIcon": "Change icon…",
   "ResetIcon": "Restore original icon",
   "IconImageFilter": "Images",

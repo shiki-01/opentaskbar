@@ -41,9 +41,9 @@
             <MenuItem Header="{local:Loc Terminate}" Icon="{StaticResource IconTerminate}" Style="{StaticResource DestructiveMenuItem}" Tag="TerminateDockApp" Click="TerminateDockApp_Click" />
         </ContextMenu>
         <ContextMenu x:Key="DockContextMenu" Opened="DockContextMenu_Opened" Closed="DockContextMenu_Closed">
-            <MenuItem Header="{local:Loc OpenLauncher}" Icon="{StaticResource IconSearch}" Click="OpenSearch_Click" />
-            <MenuItem Header="{local:Loc PinApplication}" Icon="{StaticResource IconPin}" Click="PinApplication_Click" />
-            <MenuItem Header="{local:Loc AddStack}" Icon="{StaticResource IconFolderPlus}" Click="AddStack_Click" />
+            <MenuItem Header="{local:Loc OpenLauncher}" Icon="{StaticResource IconSearch}" Tag="OpenLauncherMenu" Click="OpenSearch_Click" />
+            <MenuItem Header="{local:Loc PinApplication}" Icon="{StaticResource IconPin}" Tag="PinApplicationMenu" Click="PinApplication_Click" />
+            <MenuItem Header="{local:Loc AddStack}" Icon="{StaticResource IconFolderPlus}" Tag="AddStackMenu" Click="AddStack_Click" />
             <MenuItem Header="{local:Loc NewGroup}" Icon="{StaticResource IconLayers}" Tag="NewGroup" Click="NewGroup_Click" />
             <MenuItem Header="{local:Loc AddFlexSpacer}" Icon="{StaticResource IconChevronsRight}" Tag="AddFlexSpacerMenu" Click="AddFlexSpacer_Click" />
             <MenuItem Header="{local:Loc Profiles}" Icon="{StaticResource IconLayers}" Tag="ProfilesMenu">
@@ -52,25 +52,28 @@
             <MenuItem Header="{local:Loc FocusMode}" Icon="{StaticResource IconEyeOff}" Tag="FocusModeMenu" IsCheckable="True" Click="ToggleFocusMode_Click" />
             <Separator />
             <MenuItem Header="{local:Loc CheckForUpdates}" Icon="{StaticResource IconRefresh}" Tag="UpdateMenu" Click="CheckUpdates_Click" />
-            <MenuItem Header="{local:Loc TaskManager}" Icon="{StaticResource IconTaskManager}" Click="OpenTaskManager_Click" />
+            <MenuItem Header="{local:Loc TaskManager}" Icon="{StaticResource IconTaskManager}" Tag="TaskManagerMenu" Click="OpenTaskManager_Click" />
             <Separator />
             <MenuItem Header="{local:FjordLoc Title}" Icon="{StaticResource IconFolder}" Tag="FjordFilesMenu" Click="OpenFjordFiles_Click" />
-            <MenuItem Header="{local:Loc OpenFileExplorer}" Icon="{StaticResource IconFolder}" Click="OpenFileExplorer_Click" />
-            <MenuItem Header="{local:Loc OpenRunDialog}" Icon="{StaticResource IconSearch}" Click="OpenRunDialog_Click" />
-            <MenuItem Header="{local:Loc OpenTerminal}" Icon="{StaticResource IconTerminal}" Click="OpenTerminal_Click" />
-            <MenuItem Header="{local:Loc OpenTerminalAdmin}" Icon="{StaticResource IconTerminal}" Click="OpenTerminalAdmin_Click" />
-            <MenuItem Header="{local:Loc OpenDeviceManager}" Icon="{StaticResource IconCpu}" Click="OpenDeviceManager_Click" />
-            <MenuItem Header="{local:Loc OpenDiskManagement}" Icon="{StaticResource IconHardDrive}" Click="OpenDiskManagement_Click" />
-            <MenuItem Header="{local:Loc OpenComputerManagement}" Icon="{StaticResource IconMonitor}" Click="OpenComputerManagement_Click" />
-            <MenuItem Header="{local:Loc OpenEventViewer}" Icon="{StaticResource IconClock}" Click="OpenEventViewer_Click" />
-            <MenuItem Header="{local:Loc OpenNetworkConnections}" Icon="{StaticResource IconWifi}" Click="OpenNetworkConnections_Click" />
+            <MenuItem Header="{local:Loc OpenFileExplorer}" Icon="{StaticResource IconFolder}" Tag="OpenFileExplorerMenu" Click="OpenFileExplorer_Click" />
+            <MenuItem Header="{local:Loc OpenRunDialog}" Icon="{StaticResource IconSearch}" Tag="OpenRunDialogMenu" Click="OpenRunDialog_Click" />
+            <MenuItem Header="{local:Loc OpenTerminal}" Icon="{StaticResource IconTerminal}" Tag="OpenTerminalMenu" Click="OpenTerminal_Click" />
+            <MenuItem Header="{local:Loc OpenTerminalAdmin}" Icon="{StaticResource IconTerminal}" Tag="OpenTerminalAdminMenu" Click="OpenTerminalAdmin_Click" />
+            <MenuItem Header="{local:Loc OpenDeviceManager}" Icon="{StaticResource IconCpu}" Tag="OpenDeviceManagerMenu" Click="OpenDeviceManager_Click" />
+            <MenuItem Header="{local:Loc OpenDiskManagement}" Icon="{StaticResource IconHardDrive}" Tag="OpenDiskManagementMenu" Click="OpenDiskManagement_Click" />
+            <MenuItem Header="{local:Loc OpenComputerManagement}" Icon="{StaticResource IconMonitor}" Tag="OpenComputerManagementMenu" Click="OpenComputerManagement_Click" />
+            <MenuItem Header="{local:Loc OpenEventViewer}" Icon="{StaticResource IconClock}" Tag="OpenEventViewerMenu" Click="OpenEventViewer_Click" />
+            <MenuItem Header="{local:Loc OpenNetworkConnections}" Icon="{StaticResource IconWifi}" Tag="OpenNetworkConnectionsMenu" Click="OpenNetworkConnections_Click" />
             <Separator />
-            <MenuItem Header="{local:Loc LockWorkstation}" Icon="{StaticResource IconExit}" Click="LockWorkstation_Click" />
-            <MenuItem Header="{local:Loc SignOut}" Icon="{StaticResource IconExit}" Click="SignOut_Click" />
-            <MenuItem Header="{local:Loc RestartComputer}" Icon="{StaticResource IconRefresh}" Click="RestartComputer_Click" />
-            <MenuItem Header="{local:Loc ShutDownComputer}" Icon="{StaticResource IconExit}" Click="ShutDownComputer_Click" />
+            <MenuItem Header="{local:Loc LockWorkstation}" Icon="{StaticResource IconExit}" Tag="LockWorkstationMenu" Click="LockWorkstation_Click" />
+            <MenuItem Header="{local:Loc SignOut}" Icon="{StaticResource IconExit}" Tag="SignOutMenu" Click="SignOut_Click" />
+            <MenuItem Header="{local:Loc RestartComputer}" Icon="{StaticResource IconRefresh}" Tag="RestartComputerMenu" Click="RestartComputer_Click" />
+            <MenuItem Header="{local:Loc ShutDownComputer}" Icon="{StaticResource IconExit}" Tag="ShutDownComputerMenu" Click="ShutDownComputer_Click" />
             <Separator />
             <MenuItem Header="{local:Loc Settings}" Icon="{StaticResource IconSettings}" Click="OpenSettings_Click" />
+            <MenuItem Header="{local:Loc CustomizeDockMenu}" Icon="{StaticResource IconSliders}" Tag="CustomizeDockMenu">
+                <MenuItem Header="…" />
+            </MenuItem>
             <Separator />
             <MenuItem Header="{local:Loc RemoveWidget}" Icon="{StaticResource IconTrash}" Tag="RemoveWidgetMenu" Visibility="Collapsed" Click="RemoveWidgetMenu_Click" />
             <MenuItem Header="{local:Loc RemoveFlexSpacer}" Icon="{StaticResource IconTrash}" Tag="RemoveFlexSpacerMenu" Visibility="Collapsed" Click="RemoveFlexSpacer_Click" />

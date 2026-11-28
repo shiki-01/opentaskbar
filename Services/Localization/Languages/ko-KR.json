@@ -248,6 +248,8 @@
   "OpenRecycleBin": "휴지통 열기",
   "EmptyRecycleBin": "휴지통 비우기",
   "AddStack": "폴더 스택 추가",
+  "QuickSettingsVisibleItems": "빠른 설정에 표시할 항목",
+  "CustomizeDockMenu": "메뉴 사용자 지정",
   "ChangeIcon": "아이콘 변경…",
   "ResetIcon": "원래 아이콘으로 복원",
   "IconImageFilter": "이미지",

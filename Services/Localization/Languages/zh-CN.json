@@ -248,6 +248,8 @@
   "OpenRecycleBin": "打开回收站",
   "EmptyRecycleBin": "清空回收站",
   "AddStack": "添加文件夹堆叠",
+  "QuickSettingsVisibleItems": "在快速设置中显示",
+  "CustomizeDockMenu": "自定义菜单",
   "ChangeIcon": "更改图标…",
   "ResetIcon": "恢复原始图标",
   "IconImageFilter": "图像",

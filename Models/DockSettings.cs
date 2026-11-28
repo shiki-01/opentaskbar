@@ -276,7 +276,11 @@ public sealed record DockSettings(
     bool FjordFilesEnabled = true,
     // Personal icon overrides: dock key or special item key (@start, @search, …) to an image file name in the
     // Icons folder beside settings.json. They win over the theme pack. Appended for settings compatibility.
-    IReadOnlyDictionary<string, string>? IconOverrides = null)
+    IReadOnlyDictionary<string, string>? IconOverrides = null,
+    // Quick Settings widget controls to show (see QuickSettingsItems); null shows every control.
+    IReadOnlyList<string>? QuickSettingsItems = null,
+    // Dock context menu items to hide, by menu item tag (see DockMenuItems); null hides none.
+    IReadOnlyList<string>? HiddenDockMenuItems = null)
 {
     public const string DynamicIslandAllDisplays = "*";
     /// <summary>Effective animation state, suppressed while focus mode is active.</summary>
