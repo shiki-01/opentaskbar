@@ -125,7 +125,7 @@ Token names are listed in [Design/Tokens/](../Design/Tokens/) (`Typography`, `Sp
 
 ## Dock style tokens
 
-These tokens tune the dock's geometry and hover/indicator look. Put them in `widgets/pack.json` like any other token (in `tokens`, `dark` or `light`). They are read when the dock lays itself out, so restart OpenTaskbar after editing them.
+These tokens tune the dock's geometry and hover/indicator look. Put them in `widgets/pack.json` like any other token (in `tokens`, `dark` or `light`). The dock lays itself out again as soon as the theme is saved in the theme editor (press Enter in a number field or leave it), reloaded with **Reload**, or selected, so no restart is needed.
 
 ```jsonc
 {

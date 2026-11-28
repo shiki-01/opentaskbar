@@ -245,6 +245,24 @@ public static class ThemePacks
     /// </summary>
     public static IReadOnlyList<string> ApplyWidgets(AppTheme theme)
     {
+        try
+        {
+            return ApplyWidgetsCore(theme);
+        }
+        finally
+        {
+            WidgetsApplied?.Invoke(null, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>
+    /// Raised after <see cref="ApplyWidgets"/> wrote the widget pack's tokens (or restored the defaults), so views
+    /// that apply size tokens in code can lay themselves out again without a restart.
+    /// </summary>
+    public static event EventHandler? WidgetsApplied;
+
+    private static IReadOnlyList<string> ApplyWidgetsCore(AppTheme theme)
+    {
         if (theme == AppTheme.System) theme = ThemeManager.EffectiveTheme;
         var problems = new List<string>();
         var resources = Application.Current?.Resources;

@@ -41,14 +41,7 @@ public partial class MainWindow
         Application.Current.Resources["DockIndicatorVerticalAlignment"] = vertical
             ? VerticalAlignment.Center
             : VerticalAlignment.Bottom;
-        // DockIndicatorGap (theme pack) sets the distance from the screen-side edge; side docks keep their extra pixel.
-        var indicatorGap = ReadStyleToken(DockStyleTokens.IndicatorGap);
-        Application.Current.Resources["DockIndicatorMargin"] = edge switch
-        {
-            DockEdge.Left => new Thickness(indicatorGap + 1, 0, 0, 0),
-            DockEdge.Right => new Thickness(0, 0, indicatorGap + 1, 0),
-            _ => new Thickness(0, 0, 0, indicatorGap)
-        };
+        ApplyIndicatorMargin(edge);
         Application.Current.Resources["DockIndicatorRowHeight"] = vertical
             ? new GridLength(0)
             : new GridLength(6);
@@ -202,6 +195,21 @@ public partial class MainWindow
         ApplySizeProfile();
         ApplyDockWidthMode();
         ApplyLayoutMode();
+    }
+
+    /// <summary>
+    /// Places the running indicator against the screen-side edge. DockIndicatorGap (theme pack) sets the distance;
+    /// side docks keep their extra pixel.
+    /// </summary>
+    private void ApplyIndicatorMargin(DockEdge edge)
+    {
+        var indicatorGap = ReadStyleToken(DockStyleTokens.IndicatorGap);
+        Application.Current.Resources["DockIndicatorMargin"] = edge switch
+        {
+            DockEdge.Left => new Thickness(indicatorGap + 1, 0, 0, 0),
+            DockEdge.Right => new Thickness(0, 0, indicatorGap + 1, 0),
+            _ => new Thickness(0, 0, 0, indicatorGap)
+        };
     }
 
     /// <summary>Updates the headroom row/column in place when the external top gap setting changes.</summary>

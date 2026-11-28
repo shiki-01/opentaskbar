@@ -302,9 +302,12 @@ public partial class MainWindow : Window
         }
         // App.OnStartup has already selected the theme pack; later changes come through ApplicationPreferences.Save.
         ThemePacks.Changed += ThemePacks_Changed;
+        ThemePacks.WidgetsApplied += ThemePacks_WidgetsApplied;
+        RememberStyleTokens();
         Closed += (_, _) =>
         {
             ThemePacks.Changed -= ThemePacks_Changed;
+            ThemePacks.WidgetsApplied -= ThemePacks_WidgetsApplied;
             _magnificationScrollResetTimer?.Stop();
         };
         UpdatePreferredIconPixels();
