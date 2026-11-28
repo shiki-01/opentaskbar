@@ -25,7 +25,7 @@ public sealed record IconPackFallback(
 
 /// <summary>
 /// <c>pack.json</c> at the root of a pack folder. <see cref="Icons"/> maps a key to an image path relative to the
-/// pack folder. Keys are matched in this order: the special names <c>@start</c>, <c>@recyclebin</c> and <c>@recyclebin-full</c>,
+/// pack folder. Keys are matched in this order: the special names <c>@start</c>, <c>@recyclebin</c>, <c>@recyclebin-full</c>, <c>@search</c>, <c>@taskview</c> and <c>@fjord-files</c>,
 /// an AppUserModelID or its package name (the part before <c>_</c>), a full executable path, an executable file
 /// name (<c>firefox.exe</c>) and an executable name without extension (<c>firefox</c>). An image named after the
 /// executable (<c>firefox.png</c>) in the pack folder or its <c>icons</c> subfolder is found without a mapping.

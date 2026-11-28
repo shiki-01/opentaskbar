@@ -286,8 +286,8 @@ public partial class MainWindow
     {
         var full = _recycleBinFull == true;
         var raw = full ? RecycleBin.FullIcon : RecycleBin.EmptyIcon;
-        var themed = ThemePacks.ApplyIcon(raw, null,
-            specialKey: full ? IconPack.RecycleBinFullKey : IconPack.RecycleBinKey);
+        var themed = LoadOverrideIcon(IconOverrides.RecycleBinKeys(full))
+            ?? ThemePacks.ApplyIcon(raw, null, specialKey: full ? IconPack.RecycleBinFullKey : IconPack.RecycleBinKey);
         RecycleBinIcon.Source = themed;
     }
 

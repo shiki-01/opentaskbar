@@ -193,6 +193,16 @@ public sealed class PinnedTrayStrip : StackPanel
         }
     }
 
+    /// <summary>Reapplies the PinnedTrayIconSpacing token to every tray button (after a theme pack change).</summary>
+    public void RefreshItemSpacing()
+    {
+        var itemMargin = ItemMargin(Orientation == Orientation.Vertical);
+        foreach (var child in Children.OfType<Button>())
+        {
+            child.Margin = itemMargin;
+        }
+    }
+
     /// <summary>Scales compact tray buttons proportionally with the active dock icon size.</summary>
     public void SetIconScale(double dockIconSize)
     {

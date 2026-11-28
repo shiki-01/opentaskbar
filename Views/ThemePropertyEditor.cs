@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using OpenTaskbar.Models;
 using OpenTaskbar.Services;
@@ -433,16 +434,21 @@ public sealed class ThemePropertyEditor : UserControl
         var field = AddTextField(key, FriendlyFontName(family));
         field.ToolTip = UiText.Get("ThemeFontFieldHelp");
         field.Tag = key;
-        field.LostFocus += (_, _) =>
+        var committed = field.Text;
+        void Commit()
         {
             // Preserve the original pack URI when the user did not change the visible name.
             var text = field.Text.Trim();
             if (text.Length == 0) { field.Text = FriendlyFontName(family); return; }
+            if (text == committed) return;
+            committed = text;
             var value = string.Equals(text, FriendlyFontName(family), StringComparison.OrdinalIgnoreCase)
                 ? source
                 : text;
             UpdateToken(key, JsonValue.Create(value));
-        };
+        }
+        field.LostFocus += (_, _) => Commit();
+        CommitOnEnter(field, Commit);
     }
 
     private void AddNumberField(string key, double initial)
@@ -487,13 +493,20 @@ public sealed class ThemePropertyEditor : UserControl
         field.SetResourceReference(FrameworkElement.StyleProperty, "SettingsTextBox");
         Grid.SetColumn(field, 1);
         row.Children.Add(field);
-        field.LostFocus += (_, _) =>
+        var committed = field.Text;
+        void Commit()
         {
             if (double.TryParse(field.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var value)
                 && value is >= 0 and <= 2048)
+            {
+                if (field.Text == committed) return;
+                committed = field.Text;
                 UpdateToken(key, JsonValue.Create(value));
-            else field.Text = initial.ToString("0.##", CultureInfo.InvariantCulture);
-        };
+            }
+            else field.Text = committed;
+        }
+        field.LostFocus += (_, _) => Commit();
+        CommitOnEnter(field, Commit);
     }
 
     private void AddThicknessField(string key, Thickness initial) =>
@@ -512,21 +525,41 @@ public sealed class ThemePropertyEditor : UserControl
             : string.Join(",", values.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture)));
         var field = AddTextField(key, initial);
         field.ToolTip = UiText.Get("ThemeFourValueFieldHelp");
-        field.LostFocus += (_, _) =>
+        var committed = field.Text;
+        void Commit()
         {
             var parts = field.Text.Split(',', StringSplitOptions.TrimEntries);
             if (parts.Length is not (1 or 4) || !parts.All(part =>
                     double.TryParse(part, NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
                     && number is >= 0 and <= 2048))
             {
-                field.Text = initial;
+                field.Text = committed;
                 return;
             }
+            if (field.Text == committed) return;
+            committed = field.Text;
             // Always persist the full four-value form the theme pack expects.
             var stored = parts.Length == 1
                 ? string.Join(",", Enumerable.Repeat(parts[0], 4))
                 : field.Text;
             UpdateToken(key, JsonValue.Create(stored));
+        }
+        field.LostFocus += (_, _) => Commit();
+        CommitOnEnter(field, Commit);
+    }
+
+    /// <summary>
+    /// Enter commits a text field at once (the same as leaving it), so a changed number is saved and applied to the
+    /// dock without having to click elsewhere.
+    /// </summary>
+    private static void CommitOnEnter(TextBox field, Action commit)
+    {
+        field.KeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Enter) return;
+            e.Handled = true;
+            commit();
+            field.SelectAll();
         };
     }
 
