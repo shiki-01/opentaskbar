@@ -77,6 +77,7 @@ checks += DockStyleTokenChecks.Run();
 checks += IconOverrideChecks.Run();
 checks += MenuAndQuickSettingsChecks.Run();
 checks += TrayOrderChecks.Run();
+checks += IconTintChecks.Run();
 DragDropAndShowDesktopChecks();
 DockGroupsProfilesAndPinsChecks();
 checks += RunningAppChecks.Run();
