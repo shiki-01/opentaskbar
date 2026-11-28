@@ -11,6 +11,9 @@
     <RootNamespace>OpenTaskbar</RootNamespace>
     <Version>0.3.4</Version>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- Program.Main is the only entry point. App.xaml is compiled as a Page, but an incremental build can still
+         leave an ApplicationDefinition App.g.cs with a generated Main; pinning the startup object avoids CS0017. -->
+    <StartupObject>OpenTaskbar.Program</StartupObject>
     <ServerGarbageCollection>false</ServerGarbageCollection>
     <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
     <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
