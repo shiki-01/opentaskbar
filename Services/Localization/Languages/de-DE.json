@@ -248,6 +248,7 @@
   "OpenRecycleBin": "Papierkorb öffnen",
   "EmptyRecycleBin": "Papierkorb leeren",
   "AddStack": "Ordner-Stapel hinzufügen",
+  "IconTintBrightness": "Helligkeit",
   "IconTintSection": "Symbolfärbung",
   "IconTintEnable": "App-Symbole einfärben",
   "IconTintDescription": "Färbt alle App-Symbole in einem Farbton ein und behält helle und dunkle Bereiche. Per Rechtsklick auf eine App erhält sie eine eigene Farbe oder ihre Originalfarben.",

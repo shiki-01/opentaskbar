@@ -248,6 +248,7 @@
   "OpenRecycleBin": "Otwórz Kosz",
   "EmptyRecycleBin": "Opróżnij Kosz",
   "AddStack": "Dodaj folder do doku",
+  "IconTintBrightness": "Jasność",
   "IconTintSection": "Barwienie ikon",
   "IconTintEnable": "Barwienie ikon aplikacji",
   "IconTintDescription": "Zmienia odcień wszystkich ikon aplikacji na jeden, zachowując jasne i ciemne obszary. Kliknij aplikację prawym przyciskiem, aby nadać jej własny kolor lub zachować oryginalny.",

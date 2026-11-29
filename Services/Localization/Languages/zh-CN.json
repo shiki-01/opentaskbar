@@ -248,6 +248,7 @@
   "OpenRecycleBin": "打开回收站",
   "EmptyRecycleBin": "清空回收站",
   "AddStack": "添加文件夹堆叠",
+  "IconTintBrightness": "亮度",
   "IconTintSection": "图标色调",
   "IconTintEnable": "统一应用图标颜色",
   "IconTintDescription": "在保留明暗的同时，将所有应用图标统一为一种色调。右键单击应用可为其单独指定颜色或保留原色。",

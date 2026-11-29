@@ -58,6 +58,23 @@ internal static class IconTintChecks
         IconTint.Apply(half, (0, 0, 255), 0.5);
         Check(half[2] > pixels[2] && half[2] < original[2], "Half strength must land between the original and the tint.");
 
+        // Brightness: positive values move toward white, negative toward black, 0 changes nothing.
+        Check(IconTint.ShiftLightness(0.4, 0) == 0.4 && Math.Abs(IconTint.ShiftLightness(0.4, 0.5) - 0.7) < 1e-9
+              && Math.Abs(IconTint.ShiftLightness(0.4, -0.5) - 0.2) < 1e-9
+              && IconTint.ShiftLightness(0.4, 1) == 1 && IconTint.ShiftLightness(0.4, -1) == 0,
+            "Lightness shifts must move proportionally toward white or black.");
+        Check(IconTint.Brightness(3) == 1 && IconTint.Brightness(-3) == -1 && IconTint.Brightness(double.NaN) == 0,
+            "Brightness must clamp to -1..1 and treat invalid values as unchanged.");
+        var brighter = original.ToArray();
+        IconTint.Apply(brighter, (0, 0, 255), 1, 0.5);
+        Check(IconTint.ToHsl(brighter[2], brighter[1], brighter[0]).L > l0 + 0.1 && brighter[3] == 255,
+            "A positive brightness must brighten tinted pixels and keep alpha.");
+        var darkerOnly = original.ToArray();
+        IconTint.Apply(darkerOnly, (0, 0, 255), 0, -0.5);
+        var (dh, _, dl) = IconTint.ToHsl(darkerOnly[2], darkerOnly[1], darkerOnly[0]);
+        Check(dl < origL0 - 0.1 && (dh < 1 || dh > 359),
+            "Brightness must still apply at zero strength, keeping the original hue.");
+
         // HSL round trip.
         foreach (var (r, g, b) in new (byte, byte, byte)[] { (12, 200, 99), (255, 255, 255), (0, 0, 0), (128, 64, 32) })
         {

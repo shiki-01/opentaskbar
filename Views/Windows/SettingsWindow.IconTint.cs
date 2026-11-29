@@ -27,6 +27,8 @@ public partial class SettingsWindow
             IconTintEnabledBox.IsChecked = settings.IconTintColor is not null;
             IconTintStrengthSlider.Value = Math.Round(IconTint.Strength(settings.IconTintStrength) * 100);
             IconTintStrengthValue.Text = Math.Round(IconTintStrengthSlider.Value).ToString(CultureInfo.InvariantCulture) + "%";
+            IconTintBrightnessSlider.Value = Math.Round(IconTint.Brightness(settings.IconTintBrightness) * 100);
+            IconTintBrightnessValue.Text = FormatSigned(IconTintBrightnessSlider.Value);
             var color = IconTint.ParseColor(_lastTintColor)!.Value;
             IconTintSwatch.Background = new SolidColorBrush(Color.FromRgb(color.R, color.G, color.B));
         }
@@ -56,19 +58,40 @@ public partial class SettingsWindow
             IconTintStrengthValue.Text = Math.Round(e.NewValue).ToString(CultureInfo.InvariantCulture) + "%";
     }
 
-    /// <summary>Saves the strength when the drag or key press ends, so icons are not re-tinted on every tick.</summary>
+    private void IconTintBrightnessSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (IconTintBrightnessValue is not null) IconTintBrightnessValue.Text = FormatSigned(e.NewValue);
+    }
+
+    private static string FormatSigned(double percent)
+    {
+        var rounded = Math.Round(percent);
+        return (rounded > 0 ? "+" : "") + rounded.ToString(CultureInfo.InvariantCulture) + "%";
+    }
+
+    /// <summary>
+    /// Saves strength and brightness when a slider drag or key press ends, so icons are not re-tinted on every tick.
+    /// </summary>
     private void IconTintStrengthSlider_Commit(object sender, RoutedEventArgs e)
     {
         if (_syncingIconTint) return;
+        var settings = _preferences.Current;
         var strength = Math.Round(IconTintStrengthSlider.Value) / 100;
-        if (Math.Abs(strength - IconTint.Strength(_preferences.Current.IconTintStrength)) < 0.001) return;
-        SaveIconTint(_preferences.Current.IconTintColor, strength);
+        var brightness = Math.Round(IconTintBrightnessSlider.Value) / 100;
+        if (Math.Abs(strength - IconTint.Strength(settings.IconTintStrength)) < 0.001
+            && Math.Abs(brightness - IconTint.Brightness(settings.IconTintBrightness)) < 0.001) return;
+        SaveIconTint(settings.IconTintColor, strength, brightness);
     }
 
-    private void SaveIconTint(string? color, double strength)
+    private void SaveIconTint(string? color, double strength, double? brightness = null)
     {
-        if (_preferences.Save(_preferences.Current with { IconTintColor = color, IconTintStrength = strength }) is { } error)
-            AppLog.ReportError(error);
+        var updated = _preferences.Current with
+        {
+            IconTintColor = color,
+            IconTintStrength = strength,
+            IconTintBrightness = brightness ?? _preferences.Current.IconTintBrightness
+        };
+        if (_preferences.Save(updated) is { } error) AppLog.ReportError(error);
         SyncIconTint();
     }
 }

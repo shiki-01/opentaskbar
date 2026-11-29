@@ -291,7 +291,9 @@ public sealed record DockSettings(
     // ("#RRGGBB" for an own color, "none" to keep the original). See IconTint.
     string? IconTintColor = null,
     double IconTintStrength = 1.0,
-    IReadOnlyDictionary<string, string>? IconTintOverrides = null)
+    IReadOnlyDictionary<string, string>? IconTintOverrides = null,
+    // Lightness shift for tinted icons: -1 toward black, 0 unchanged, 1 toward white.
+    double IconTintBrightness = 0)
 {
     public const string DynamicIslandAllDisplays = "*";
     /// <summary>Effective animation state, suppressed while focus mode is active.</summary>

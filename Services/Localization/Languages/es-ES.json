@@ -248,6 +248,7 @@
   "OpenRecycleBin": "Abrir Papelera de reciclaje",
   "EmptyRecycleBin": "Vaciar Papelera de reciclaje",
   "AddStack": "Añadir pila de carpetas",
+  "IconTintBrightness": "Brillo",
   "IconTintSection": "Tinte de iconos",
   "IconTintEnable": "Teñir iconos de aplicaciones",
   "IconTintDescription": "Cambia todos los iconos de aplicaciones a un mismo tono conservando sus zonas claras y oscuras. Haga clic derecho en una aplicación para darle su propio color o conservar el original.",

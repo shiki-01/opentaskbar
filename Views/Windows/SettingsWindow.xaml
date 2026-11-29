@@ -202,7 +202,7 @@
                                     </Button>
                                     <TextBlock Text="{local:Loc IconTintColor}" Style="{StaticResource SettingsRowLabel}" VerticalAlignment="Center" />
                                 </DockPanel></Border>
-                                <Border Style="{StaticResource SettingsRowLast}"><DockPanel>
+                                <Border Style="{StaticResource SettingsRow}"><DockPanel>
                                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                         <Slider x:Name="IconTintStrengthSlider" Width="174" Minimum="0" Maximum="100" Value="100" TickFrequency="5"
                                                 IsSnapToTickEnabled="True" Style="{StaticResource SettingsOpacitySlider}" VerticalAlignment="Center"
@@ -213,6 +213,18 @@
                                                    FontSize="11.5" VerticalAlignment="Center" Margin="8,0,0,0" />
                                     </StackPanel>
                                     <TextBlock Text="{local:Loc IconTintStrength}" Style="{StaticResource SettingsRowLabel}" VerticalAlignment="Center" />
+                                </DockPanel></Border>
+                                <Border Style="{StaticResource SettingsRowLast}"><DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Slider x:Name="IconTintBrightnessSlider" Width="174" Minimum="-100" Maximum="100" Value="0" TickFrequency="5"
+                                                IsSnapToTickEnabled="True" Style="{StaticResource SettingsOpacitySlider}" VerticalAlignment="Center"
+                                                AutomationProperties.Name="{local:Loc IconTintBrightness}"
+                                                PreviewMouseLeftButtonUp="IconTintStrengthSlider_Commit" KeyUp="IconTintStrengthSlider_Commit"
+                                                ValueChanged="IconTintBrightnessSlider_ValueChanged" />
+                                        <TextBlock x:Name="IconTintBrightnessValue" Width="48" TextAlignment="Right" Foreground="{DynamicResource TextSecondary}"
+                                                   FontSize="11.5" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{local:Loc IconTintBrightness}" Style="{StaticResource SettingsRowLabel}" VerticalAlignment="Center" />
                                 </DockPanel></Border>
                             </StackPanel></Border>
 

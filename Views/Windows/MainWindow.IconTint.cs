@@ -28,18 +28,19 @@ public partial class MainWindow
         var colorText = IconTint.ResolveColor(settings.IconTintColor, settings.IconTintOverrides, keys);
         if (colorText is null || IconTint.ParseColor(colorText) is not { } color) return icon;
         var strength = IconTint.Strength(settings.IconTintStrength);
-        var cacheKey = FormattableString.Invariant($"{colorText}|{strength:0.###}");
+        var brightness = IconTint.Brightness(settings.IconTintBrightness);
+        var cacheKey = FormattableString.Invariant($"{colorText}|{strength:0.###}|{brightness:0.###}");
         var cache = s_tintedIcons.GetOrCreateValue(icon);
         lock (cache)
         {
             if (cache.TryGetValue(cacheKey, out var cached)) return cached;
         }
-        var tinted = TintBitmap(icon, color, strength) ?? icon;
+        var tinted = TintBitmap(icon, color, strength, brightness) ?? icon;
         lock (cache) cache[cacheKey] = tinted;
         return tinted;
     }
 
-    private static BitmapSource? TintBitmap(BitmapSource source, (byte R, byte G, byte B) color, double strength)
+    private static BitmapSource? TintBitmap(BitmapSource source, (byte R, byte G, byte B) color, double strength, double brightness)
     {
         try
         {
@@ -47,7 +48,7 @@ public partial class MainWindow
             var stride = straight.PixelWidth * 4;
             var pixels = new byte[stride * straight.PixelHeight];
             straight.CopyPixels(pixels, stride, 0);
-            IconTint.Apply(pixels, color, strength);
+            IconTint.Apply(pixels, color, strength, brightness);
             var result = BitmapSource.Create(straight.PixelWidth, straight.PixelHeight, source.DpiX, source.DpiY,
                 PixelFormats.Bgra32, null, pixels, stride);
             result.Freeze();

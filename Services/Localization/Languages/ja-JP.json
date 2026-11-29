@@ -248,6 +248,7 @@
   "OpenRecycleBin": "ごみ箱を開く",
   "EmptyRecycleBin": "ごみ箱を空にする…",
   "AddStack": "フォルダー スタックを追加…",
+  "IconTintBrightness": "明るさ",
   "IconTintSection": "アイコンの色合い",
   "IconTintEnable": "アプリアイコンの色を揃える",
   "IconTintDescription": "明暗は残したまま、すべてのアプリアイコンを 1 つの色相に揃えます。アプリを右クリックすると、そのアプリだけ別の色にしたり、元の色のままにしたりできます。",

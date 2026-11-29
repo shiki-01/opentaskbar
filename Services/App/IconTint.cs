@@ -53,14 +53,29 @@ public static class IconTint
     /// <summary>Clamps a tint strength to 0–1; non-finite values mean full strength.</summary>
     public static double Strength(double value) => double.IsFinite(value) ? Math.Clamp(value, 0, 1) : 1;
 
+    /// <summary>Clamps a brightness shift to -1 (black) … 0 (unchanged) … 1 (white); non-finite values mean 0.</summary>
+    public static double Brightness(double value) => double.IsFinite(value) ? Math.Clamp(value, -1, 1) : 0;
+
+    /// <summary>
+    /// Shifts a lightness (0–1) by <paramref name="brightness"/>: positive values move it toward white and negative
+    /// values toward black, proportionally, so the icon keeps its internal contrast at moderate settings.
+    /// </summary>
+    public static double ShiftLightness(double lightness, double brightness)
+    {
+        var shift = Brightness(brightness);
+        var l = Math.Clamp(lightness, 0, 1);
+        return shift >= 0 ? l + (1 - l) * shift : l * (1 + shift);
+    }
+
     /// <summary>
     /// Tints straight (non-premultiplied) BGRA pixels in place: hue and saturation come from the tint, lightness and
     /// alpha stay, and <paramref name="strength"/> mixes the result with the original.
     /// </summary>
-    public static void Apply(Span<byte> bgra, (byte R, byte G, byte B) tint, double strength)
+    public static void Apply(Span<byte> bgra, (byte R, byte G, byte B) tint, double strength, double brightness = 0)
     {
         var amount = Strength(strength);
-        if (amount <= 0) return;
+        var shift = Brightness(brightness);
+        if (amount <= 0 && shift == 0) return;
         var (tintHue, tintSaturation, _) = ToHsl(tint.R, tint.G, tint.B);
         for (var i = 0; i + 3 < bgra.Length; i += 4)
         {
@@ -68,11 +83,14 @@ public static class IconTint
             var b = bgra[i];
             var g = bgra[i + 1];
             var r = bgra[i + 2];
-            var (_, _, lightness) = ToHsl(r, g, b);
-            var (tr, tg, tb) = FromHsl(tintHue, tintSaturation, lightness);
-            bgra[i] = Mix(b, tb, amount);
-            bgra[i + 1] = Mix(g, tg, amount);
-            bgra[i + 2] = Mix(r, tr, amount);
+            var (hue, saturation, lightness) = ToHsl(r, g, b);
+            var shifted = ShiftLightness(lightness, shift);
+            // The brightness shift applies to the whole result, the tint only as far as the strength goes.
+            var (tr, tg, tb) = FromHsl(tintHue, tintSaturation, shifted);
+            var (or, og, ob) = shift == 0 ? (r, g, b) : FromHsl(hue, saturation, shifted);
+            bgra[i] = Mix(ob, tb, amount);
+            bgra[i + 1] = Mix(og, tg, amount);
+            bgra[i + 2] = Mix(or, tr, amount);
         }
     }
 

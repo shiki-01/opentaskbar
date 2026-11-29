@@ -333,6 +333,7 @@
   "OpenRecycleBin": "Open Recycle Bin",
   "EmptyRecycleBin": "Empty Recycle Bin…",
   "AddStack": "Add folder stack…",
+  "IconTintBrightness": "Brightness",
   "IconTintSection": "Icon tint",
   "IconTintEnable": "Tint app icons",
   "IconTintDescription": "Recolor every app icon toward one hue while keeping its light and dark areas. Right-click an app to give it its own color or keep its original.",

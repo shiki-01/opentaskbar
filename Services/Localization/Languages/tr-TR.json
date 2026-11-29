@@ -330,6 +330,7 @@
   "OpenRecycleBin": "Geri Dönüşüm Kutusu’nu aç",
   "EmptyRecycleBin": "Geri Dönüşüm Kutusu’nu boşalt…",
   "AddStack": "Klasör yığını ekle…",
+  "IconTintBrightness": "Parlaklık",
   "IconTintSection": "Simge tonu",
   "IconTintEnable": "Uygulama simgelerini renklendir",
   "IconTintDescription": "Açık ve koyu alanları koruyarak tüm uygulama simgelerini tek bir renk tonuna getirir. Bir uygulamaya sağ tıklayarak ona kendi rengini verebilir veya özgün rengini koruyabilirsiniz.",
