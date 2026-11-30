@@ -65,6 +65,9 @@ public partial class SettingsWindow
 
     private void DockMenuItem_Toggled(object sender, RoutedEventArgs e)
     {
+        // These boxes save on their own. Stop the event here so the window-wide PreferenceEdited auto-save does not
+        // also run, which would save on every sync (opening Settings included).
+        e.Handled = true;
         if (_updatingDockMenuItems || sender is not CheckBox { Tag: string tag } box) return;
         var updated = DockMenuItems.Toggle(_preferences.Current.HiddenDockMenuItems, tag, hide: box.IsChecked != true);
         if (_preferences.Save(_preferences.Current with { HiddenDockMenuItems = updated }) is { } error)

@@ -40,6 +40,8 @@ public partial class SettingsWindow
 
     private void IconTintEnabledBox_Changed(object sender, RoutedEventArgs e)
     {
+        // Saved here; keep the window-wide PreferenceEdited auto-save out of it (it would also fire on sync).
+        e.Handled = true;
         if (_syncingIconTint) return;
         SaveIconTint(IconTintEnabledBox.IsChecked == true ? _lastTintColor : null, _preferences.Current.IconTintStrength);
     }
