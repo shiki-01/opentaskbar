@@ -79,6 +79,7 @@ checks += MenuAndQuickSettingsChecks.Run();
 checks += TrayOrderChecks.Run();
 checks += IconTintChecks.Run();
 checks += ThemePreviewRegionChecks.Run();
+checks += AccentContrastChecks.Run();
 DragDropAndShowDesktopChecks();
 DockGroupsProfilesAndPinsChecks();
 checks += RunningAppChecks.Run();
