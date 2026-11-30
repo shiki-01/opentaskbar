@@ -254,71 +254,35 @@ public sealed class StartupRegistration
         if (shortcutFiles.Count == 0)
             return 0;
 
-        var shellType = Type.GetTypeFromProgID("WScript.Shell");
-        if (shellType is null)
-            return 0;
-
+        // IShellLinkW rather than WScript.Shell: WScript.Shell converts paths through the ANSI code page, so a folder
+        // name outside it (e.g. "Masaüstü" on a Japanese system) reads back mangled, never matches the current path and
+        // gets "retargeted" to a broken path on every start.
         var targetWorkingDir = Path.GetDirectoryName(normalizedCurrent) ?? string.Empty;
-        object? shell = null;
         var updatedCount = 0;
-        try
+        foreach (var shortcutPath in shortcutFiles)
         {
-            shell = Activator.CreateInstance(shellType);
-            if (shell is null)
-                return 0;
+            if (UnicodeShellLink.Read(shortcutPath) is not { } link || string.IsNullOrWhiteSpace(link.TargetPath))
+                continue;
 
-            foreach (var shortcutPath in shortcutFiles)
+            var expandedTarget = Environment.ExpandEnvironmentVariables(link.TargetPath.Trim());
+            var normalizedTarget = TryNormalizePath(expandedTarget);
+            if (normalizedTarget is null)
+                continue;
+
+            if (!string.Equals(Path.GetFileName(normalizedTarget), ExecutableFileName, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (string.Equals(normalizedTarget, normalizedCurrent, StringComparison.OrdinalIgnoreCase))
+                continue;
+
+            if (!UnicodeShellLink.Retarget(shortcutPath, normalizedCurrent, targetWorkingDir))
             {
-                object? link = null;
-                try
-                {
-                    link = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, [shortcutPath]);
-                    if (link is null)
-                        continue;
-
-                    var linkType = link.GetType();
-                    var rawTarget = linkType.InvokeMember("TargetPath", BindingFlags.GetProperty, null, link, null) as string;
-                    if (string.IsNullOrWhiteSpace(rawTarget))
-                        continue;
-
-                    var expandedTarget = Environment.ExpandEnvironmentVariables(rawTarget.Trim());
-                    var normalizedTarget = TryNormalizePath(expandedTarget);
-                    if (normalizedTarget is null)
-                        continue;
-
-                    if (!string.Equals(Path.GetFileName(normalizedTarget), ExecutableFileName, StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    if (string.Equals(normalizedTarget, normalizedCurrent, StringComparison.OrdinalIgnoreCase))
-                        continue;
-
-                    linkType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, link, [normalizedCurrent]);
-                    if (targetWorkingDir.Length > 0)
-                        linkType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, link, [targetWorkingDir]);
-                    linkType.InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null);
-
-                    updatedCount++;
-                    AppLog.Info($"Updated startup shortcut '{Path.GetFileName(shortcutPath)}' from '{normalizedTarget}' to '{normalizedCurrent}'.");
-                }
-                catch (Exception ex) when (ex is COMException or TargetInvocationException or IOException or UnauthorizedAccessException or SecurityException)
-                {
-                    AppLog.Warning($"Failed to update startup shortcut '{shortcutPath}': {ex.Message}");
-                }
-                finally
-                {
-                    if (link is not null && Marshal.IsComObject(link))
-                        _ = Marshal.FinalReleaseComObject(link);
-                }
+                AppLog.Warning($"Failed to update startup shortcut '{shortcutPath}'.");
+                continue;
             }
-        }
-        catch (Exception ex) when (ex is COMException or TargetInvocationException or InvalidOperationException or UnauthorizedAccessException)
-        {
-            AppLog.Warning($"Startup shortcut sync failed: {ex.Message}");
-        }
-        finally
-        {
-            if (shell is not null && Marshal.IsComObject(shell))
-                _ = Marshal.FinalReleaseComObject(shell);
+
+            updatedCount++;
+            AppLog.Info($"Updated startup shortcut '{Path.GetFileName(shortcutPath)}' from '{normalizedTarget}' to '{normalizedCurrent}'.");
         }
 
         return updatedCount;

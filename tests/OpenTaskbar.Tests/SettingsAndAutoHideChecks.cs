@@ -1029,56 +1029,17 @@ internal static class SettingsAndAutoHideChecks
                 Directory.Delete(tempRoot, recursive: true);
         }
 
+        // The shortcuts go through the same Unicode shell link API as the code under test: WScript.Shell would mangle
+        // the non-ASCII "Masaüstü" folder on systems whose ANSI code page lacks it.
         static void CreateTestShortcut(string shortcutPath, string targetPath, string workingDirectory, string arguments)
         {
-            var shellType = Type.GetTypeFromProgID("WScript.Shell")
-                ?? throw new InvalidOperationException("WScript.Shell ProgID unavailable.");
-            object? shell = null;
-            object? link = null;
-            try
-            {
-                shell = Activator.CreateInstance(shellType)
-                    ?? throw new InvalidOperationException("Failed to instantiate WScript.Shell.");
-                link = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, [shortcutPath])
-                    ?? throw new InvalidOperationException("Failed to create test shortcut.");
-                var linkType = link.GetType();
-                linkType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, link, [targetPath]);
-                linkType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, link, [workingDirectory]);
-                if (arguments.Length > 0)
-                    linkType.InvokeMember("Arguments", BindingFlags.SetProperty, null, link, [arguments]);
-                linkType.InvokeMember("Save", BindingFlags.InvokeMethod, null, link, null);
-            }
-            finally
-            {
-                if (link is not null && Marshal.IsComObject(link)) _ = Marshal.FinalReleaseComObject(link);
-                if (shell is not null && Marshal.IsComObject(shell)) _ = Marshal.FinalReleaseComObject(shell);
-            }
+            if (!UnicodeShellLink.Create(shortcutPath, targetPath, workingDirectory, arguments))
+                throw new InvalidOperationException($"Failed to create test shortcut '{shortcutPath}'.");
         }
 
-        static (string TargetPath, string WorkingDirectory, string Arguments) ReadTestShortcut(string shortcutPath)
-        {
-            var shellType = Type.GetTypeFromProgID("WScript.Shell")
-                ?? throw new InvalidOperationException("WScript.Shell ProgID unavailable.");
-            object? shell = null;
-            object? link = null;
-            try
-            {
-                shell = Activator.CreateInstance(shellType)
-                    ?? throw new InvalidOperationException("Failed to instantiate WScript.Shell.");
-                link = shellType.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, [shortcutPath])
-                    ?? throw new InvalidOperationException("Failed to open test shortcut.");
-                var linkType = link.GetType();
-                var target = linkType.InvokeMember("TargetPath", BindingFlags.GetProperty, null, link, null) as string ?? string.Empty;
-                var workDir = linkType.InvokeMember("WorkingDirectory", BindingFlags.GetProperty, null, link, null) as string ?? string.Empty;
-                var args = linkType.InvokeMember("Arguments", BindingFlags.GetProperty, null, link, null) as string ?? string.Empty;
-                return (target, workDir, args);
-            }
-            finally
-            {
-                if (link is not null && Marshal.IsComObject(link)) _ = Marshal.FinalReleaseComObject(link);
-                if (shell is not null && Marshal.IsComObject(shell)) _ = Marshal.FinalReleaseComObject(shell);
-            }
-        }
+        static (string TargetPath, string WorkingDirectory, string Arguments) ReadTestShortcut(string shortcutPath) =>
+            UnicodeShellLink.Read(shortcutPath)
+            ?? throw new InvalidOperationException($"Failed to open test shortcut '{shortcutPath}'.");
     }
 
     private static T? FindFirstVisual<T>(DependencyObject root) where T : DependencyObject
