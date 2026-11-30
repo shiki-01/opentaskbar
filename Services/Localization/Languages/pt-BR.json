@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Abrir Lixeira",
   "EmptyRecycleBin": "Esvaziar Lixeira",
   "AddStack": "Adicionar pilha de pastas",
+  "ThemePreviewHint": "Passe o mouse sobre uma configuração para ver onde ela se aplica no dock.",
+  "ThemePreviewNotShown": "{0} não aparece nesta prévia (menus, pop-ups ou Configurações).",
   "IconTintBrightness": "Brilho",
   "IconTintSection": "Tonalidade dos ícones",
   "IconTintEnable": "Colorir ícones de apps",

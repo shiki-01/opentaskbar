@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Abrir Papelera de reciclaje",
   "EmptyRecycleBin": "Vaciar Papelera de reciclaje",
   "AddStack": "Añadir pila de carpetas",
+  "ThemePreviewHint": "Pase el puntero sobre un ajuste para ver dónde se aplica en el dock.",
+  "ThemePreviewNotShown": "{0} no se dibuja en esta vista previa (menús, ventanas emergentes o Configuración).",
   "IconTintBrightness": "Brillo",
   "IconTintSection": "Tinte de iconos",
   "IconTintEnable": "Teñir iconos de aplicaciones",

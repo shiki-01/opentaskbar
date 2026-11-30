@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Ouvrir la Corbeille",
   "EmptyRecycleBin": "Vider la Corbeille",
   "AddStack": "Ajouter une pile de dossiers",
+  "ThemePreviewHint": "Survolez un réglage pour voir où il s’applique sur le dock.",
+  "ThemePreviewNotShown": "{0} n’est pas affiché dans cet aperçu (menus, fenêtres contextuelles ou Paramètres).",
   "IconTintBrightness": "Luminosité",
   "IconTintSection": "Teinte des icônes",
   "IconTintEnable": "Teinter les icônes d’applications",

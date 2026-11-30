@@ -248,6 +248,8 @@
   "OpenRecycleBin": "ごみ箱を開く",
   "EmptyRecycleBin": "ごみ箱を空にする…",
   "AddStack": "フォルダー スタックを追加…",
+  "ThemePreviewHint": "設定項目にマウスを乗せると、ドックのどこに反映されるかを表示します。",
+  "ThemePreviewNotShown": "{0} はこのプレビューには表示されません（メニュー、ポップアップ、設定画面など）。",
   "IconTintBrightness": "明るさ",
   "IconTintSection": "アイコンの色合い",
   "IconTintEnable": "アプリアイコンの色を揃える",
