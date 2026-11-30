@@ -340,8 +340,27 @@ public static class ThemeManager
         var brush = new SolidColorBrush(Color.FromRgb(original.R, original.G, original.B));
         brush.Freeze();
         Materials["AccentBrush"] = brush;
-        var brightness = (original.R * 0.2126 + original.G * 0.7152 + original.B * 0.0722) / 255;
-        Materials["AccentText"] = brightness > 0.56 ? Brushes.Black : Brushes.White;
+        Materials["AccentText"] = PrefersDarkText(original.R, original.G, original.B) ? Brushes.Black : Brushes.White;
+    }
+
+    /// <summary>
+    /// Whether black text contrasts better than white on this background, by WCAG relative luminance. Black and white
+    /// contrast equally at a luminance of about 0.179; choosing the better one always gives at least 4.5:1. A plain
+    /// weighted brightness of the gamma-encoded channels (the old 0.56 cut-off) picked white on many mid-tone accents
+    /// such as #0077DD, where white only reaches about 4.48:1.
+    /// </summary>
+    internal static bool PrefersDarkText(byte r, byte g, byte b)
+    {
+        static double Linear(byte channel)
+        {
+            var srgb = channel / 255d;
+            return srgb <= 0.04045 ? srgb / 12.92 : Math.Pow((srgb + 0.055) / 1.055, 2.4);
+        }
+
+        var luminance = 0.2126 * Linear(r) + 0.7152 * Linear(g) + 0.0722 * Linear(b);
+        var againstBlack = (luminance + 0.05) / 0.05;
+        var againstWhite = 1.05 / (luminance + 0.05);
+        return againstBlack >= againstWhite;
     }
 
     private static double ThemeSettingsOpacity()
