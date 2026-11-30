@@ -1063,8 +1063,9 @@ public partial class MainWindow : Window
             {
                 var executablePath = candidate.ExecutablePath;
                 // A personal override replaces the window's own icon (running app icons are never themed).
-                var icon = LoadOverrideIcon(OverrideKeysFor(executablePath, candidate.AppUserModelId))
-                    ?? _runningAppIcons.Get(executablePath, candidate.IconWindow);
+                var iconKeys = OverrideKeysFor(executablePath, candidate.AppUserModelId);
+                var icon = ApplyIconTint(LoadOverrideIcon(iconKeys)
+                    ?? _runningAppIcons.Get(executablePath, candidate.IconWindow), iconKeys);
                 if (currentApps.TryGetValue(candidate.Identity, out var existingApp))
                 {
                     // While this app's icon loads in the background, keep showing the current one. Other apps must
@@ -1910,6 +1911,7 @@ public partial class MainWindow : Window
         }
         UpdateFlexSpacerMenuItems(contextMenu);
         UpdateIconOverrideMenuItems(contextMenu);
+        UpdateIconTintMenuItems(contextMenu);
         // Last, so items the user hid stay hidden whatever the code above decided.
         ApplyDockMenuCustomization(contextMenu);
 
@@ -2627,8 +2629,9 @@ public partial class MainWindow : Window
                 if (task.IsCompletedSuccessfully && task.Result is { } raw)
                 {
                     // A personal override wins over the theme pack, which wins over the original icon.
-                    Dispatcher.BeginInvoke(new Action(() => app.Icon = LoadOverrideIcon(OverrideKeysFor(app))
-                        ?? ThemePacks.ApplyIcon(raw, app.ExecutablePath, app.AppUserModelId)));
+                    // Tinting, when on, recolors whichever icon won.
+                    Dispatcher.BeginInvoke(new Action(() => app.Icon = ApplyIconTint(LoadOverrideIcon(OverrideKeysFor(app))
+                        ?? ThemePacks.ApplyIcon(raw, app.ExecutablePath, app.AppUserModelId), OverrideKeysFor(app))));
                 }
                 else if (task.Exception is { } failure)
                 {
