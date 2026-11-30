@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Otwórz Kosz",
   "EmptyRecycleBin": "Opróżnij Kosz",
   "AddStack": "Dodaj folder do doku",
+  "ThemePreviewHint": "Wskaż ustawienie, aby zobaczyć, gdzie działa w doku.",
+  "ThemePreviewNotShown": "{0} nie jest pokazywane w tym podglądzie (menu, okna podręczne lub Ustawienia).",
   "IconTintBrightness": "Jasność",
   "IconTintSection": "Barwienie ikon",
   "IconTintEnable": "Barwienie ikon aplikacji",

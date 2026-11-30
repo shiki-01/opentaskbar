@@ -67,10 +67,24 @@ public sealed class ThemePropertyEditor : UserControl
     public event EventHandler? ThemeSaved;
     public event EventHandler<string>? ThemeCreated;
 
+    // Live dock preview pinned to the top of the visible area while the editor scrolls (see UpdatePreviewPin).
+    private readonly ThemeDockPreview _preview = new();
+    private readonly TranslateTransform _previewPin = new();
+    private ScrollViewer? _scrollHost;
+
     public ThemePropertyEditor()
     {
         _fieldHost = _body;
         Content = _body;
+        _preview.RenderTransform = _previewPin;
+        Panel.SetZIndex(_preview, 10);
+        Loaded += (_, _) =>
+        {
+            if (_scrollHost is not null) return;
+            _scrollHost = FindScrollHost(this);
+            if (_scrollHost is not null) _scrollHost.ScrollChanged += (_, _) => UpdatePreviewPin();
+        };
+        SizeChanged += (_, _) => UpdatePreviewPin();
         Margin = new Thickness(0, 8, 0, 0);
         _message.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondary");
         _autoSaveTimer = new System.Windows.Threading.DispatcherTimer
@@ -121,7 +135,9 @@ public sealed class ThemePropertyEditor : UserControl
             _manifest = null;
             _body.Children.Clear();
             _fieldHost = _body;
+            _body.Children.Add(_preview);
             _body.Children.Add(_message);
+            _preview.Highlight(null);
 
             var pack = ThemePacks.Discover().FirstOrDefault(p => string.Equals(p.Id, id, StringComparison.OrdinalIgnoreCase));
             if (pack is null || ThemePack.IsBuiltInTheme(pack.Id))
@@ -203,6 +219,38 @@ public sealed class ThemePropertyEditor : UserControl
         finally
         {
             _loadingTheme = false;
+        }
+    }
+
+    /// <summary>The nearest ScrollViewer around the editor (Settings → Themes scrolls the whole page).</summary>
+    private static ScrollViewer? FindScrollHost(DependencyObject start)
+    {
+        for (var current = VisualTreeHelper.GetParent(start); current is not null; current = VisualTreeHelper.GetParent(current))
+        {
+            if (current is ScrollViewer viewer) return viewer;
+        }
+        return null;
+    }
+
+    /// <summary>
+    /// Keeps the preview visible: once its natural place scrolls above the viewport it is translated down to the
+    /// viewport's top edge, but never past the end of the editor.
+    /// </summary>
+    private void UpdatePreviewPin()
+    {
+        if (_scrollHost is null || !_preview.IsLoaded || !_body.Children.Contains(_preview)) return;
+        try
+        {
+            var current = _previewPin.Y;
+            var naturalTop = _preview.TranslatePoint(new Point(0, 0), _scrollHost).Y - current;
+            var naturalInEditor = _preview.TranslatePoint(new Point(0, 0), this).Y - current;
+            var maxShift = Math.Max(0, ActualHeight - naturalInEditor - _preview.ActualHeight);
+            var shift = Math.Clamp(-naturalTop, 0, maxShift);
+            if (Math.Abs(shift - current) > 0.5) _previewPin.Y = shift;
+        }
+        catch (InvalidOperationException)
+        {
+            // Not connected to the scroll host (yet); try again on the next scroll.
         }
     }
 
@@ -318,8 +366,15 @@ public sealed class ThemePropertyEditor : UserControl
             BorderThickness = new Thickness(0, 0, 0, 1),
             Padding = new Thickness(0, 8, 0, 8),
             MinHeight = 46,
-            SnapsToDevicePixels = true
+            SnapsToDevicePixels = true,
+            // Transparent, not null, so the whole row (not just its text) reports hover.
+            Background = Brushes.Transparent
         };
+        // Hovering or focusing a token row outlines the part of the dock preview it changes.
+        rowBorder.MouseEnter += (_, _) => _preview.Highlight(label);
+        rowBorder.MouseLeave += (_, _) => _preview.Highlight(rowBorder.IsKeyboardFocusWithin ? label : null);
+        rowBorder.IsKeyboardFocusWithinChanged += (_, e) =>
+            _preview.Highlight(e.NewValue is true || rowBorder.IsMouseOver ? label : null);
         rowBorder.SetResourceReference(Border.BorderBrushProperty, "StrokeSubtle");
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });

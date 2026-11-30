@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Prullenbak openen",
   "EmptyRecycleBin": "Prullenbak leegmaken",
   "AddStack": "Map toevoegen aan dock",
+  "ThemePreviewHint": "Wijs een instelling aan om te zien waar die op het dock werkt.",
+  "ThemePreviewNotShown": "{0} wordt niet getoond in dit voorbeeld (menu's, pop-ups of Instellingen).",
   "IconTintBrightness": "Helderheid",
   "IconTintSection": "Pictogramtint",
   "IconTintEnable": "App-pictogrammen kleuren",

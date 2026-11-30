@@ -248,6 +248,8 @@
   "OpenRecycleBin": "휴지통 열기",
   "EmptyRecycleBin": "휴지통 비우기",
   "AddStack": "폴더 스택 추가",
+  "ThemePreviewHint": "설정 위에 마우스를 올리면 도크의 어디에 적용되는지 표시됩니다.",
+  "ThemePreviewNotShown": "{0}은(는) 이 미리 보기에 표시되지 않습니다(메뉴, 팝업, 설정 등).",
   "IconTintBrightness": "밝기",
   "IconTintSection": "아이콘 색조",
   "IconTintEnable": "앱 아이콘 색 맞추기",

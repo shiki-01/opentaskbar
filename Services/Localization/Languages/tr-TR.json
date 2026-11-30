@@ -330,6 +330,8 @@
   "OpenRecycleBin": "Geri Dönüşüm Kutusu’nu aç",
   "EmptyRecycleBin": "Geri Dönüşüm Kutusu’nu boşalt…",
   "AddStack": "Klasör yığını ekle…",
+  "ThemePreviewHint": "Dock'ta nereye uygulandığını görmek için bir ayarın üzerine gelin.",
+  "ThemePreviewNotShown": "{0} bu önizlemede gösterilmez (menüler, açılır pencereler veya Ayarlar).",
   "IconTintBrightness": "Parlaklık",
   "IconTintSection": "Simge tonu",
   "IconTintEnable": "Uygulama simgelerini renklendir",

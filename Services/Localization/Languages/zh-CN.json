@@ -248,6 +248,8 @@
   "OpenRecycleBin": "打开回收站",
   "EmptyRecycleBin": "清空回收站",
   "AddStack": "添加文件夹堆叠",
+  "ThemePreviewHint": "将鼠标悬停在设置上，查看它作用于程序坞的哪个位置。",
+  "ThemePreviewNotShown": "{0} 不会显示在此预览中（菜单、弹出窗口或设置）。",
   "IconTintBrightness": "亮度",
   "IconTintSection": "图标色调",
   "IconTintEnable": "统一应用图标颜色",

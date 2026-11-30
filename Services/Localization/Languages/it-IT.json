@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Apri Cestino",
   "EmptyRecycleBin": "Svuota Cestino",
   "AddStack": "Aggiungi raccolta",
+  "ThemePreviewHint": "Passa sopra un’impostazione per vedere dove si applica sul dock.",
+  "ThemePreviewNotShown": "{0} non è mostrato in questa anteprima (menu, popup o Impostazioni).",
   "IconTintBrightness": "Luminosità",
   "IconTintSection": "Tinta delle icone",
   "IconTintEnable": "Tingi le icone delle app",

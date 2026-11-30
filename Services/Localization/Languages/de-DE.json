@@ -248,6 +248,8 @@
   "OpenRecycleBin": "Papierkorb öffnen",
   "EmptyRecycleBin": "Papierkorb leeren",
   "AddStack": "Ordner-Stapel hinzufügen",
+  "ThemePreviewHint": "Zeigen Sie auf eine Einstellung, um zu sehen, wo sie im Dock wirkt.",
+  "ThemePreviewNotShown": "{0} wird in dieser Vorschau nicht dargestellt (Menüs, Popups oder Einstellungen).",
   "IconTintBrightness": "Helligkeit",
   "IconTintSection": "Symbolfärbung",
   "IconTintEnable": "App-Symbole einfärben",

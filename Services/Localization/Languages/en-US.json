@@ -333,6 +333,8 @@
   "OpenRecycleBin": "Open Recycle Bin",
   "EmptyRecycleBin": "Empty Recycle Bin…",
   "AddStack": "Add folder stack…",
+  "ThemePreviewHint": "Hover a setting to see where it applies on the dock.",
+  "ThemePreviewNotShown": "{0} is not drawn in this preview (menus, popups or Settings).",
   "IconTintBrightness": "Brightness",
   "IconTintSection": "Icon tint",
   "IconTintEnable": "Tint app icons",
